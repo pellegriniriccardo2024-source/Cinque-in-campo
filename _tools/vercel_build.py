@@ -6,6 +6,7 @@ def rep(o,n):
     assert t.count(o)==1,o
     t=t.replace(o,n)
 head=('<title>Torneo 5 in campo</title>'
+ '<meta name="robots" content="noindex, nofollow, noarchive">'
  '<meta name="description" content="Torneo di calcio a 5 del Liceo tecnologico Galileo Galilei: calendario, risultati, classifiche, marcatori e tabellone.">'
  '<meta name="theme-color" content="#1c2f4d">'
  '<link rel="icon" type="image/png" href="/icon-192.png">'
