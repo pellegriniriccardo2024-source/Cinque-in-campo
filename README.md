@@ -4,17 +4,18 @@ Sito del torneo di calcio a 5 "5 in Campo 2026/27" del Liceo tecnologico Galileo
 calendario, risultati, classifiche, marcatori, MVP e tabellone della fase finale.
 
 - Sito per tutti: https://cinque-in-campo.vercel.app
-- Admin: https://cinque-in-campo.vercel.app/admin
+- Admin: dentro l'app su Claude (artifact `fd7fbf79-5060-4d65-aaa9-c7089679ee20`, "Torneo 5 in campo"), scheda Admin
 
 ## Come è fatto
 
 | Cartella o file | A cosa serve |
 |---|---|
-| `data/full.json` | Tutti i dati del torneo. È **l'unica copia**: chi la modifica aggiorna il sito. |
-| `src/app.html` | L'app, una sola pagina con stile e codice. |
-| `_tools/build.js` | Vercel lo esegue a ogni modifica e crea `public/index.html` (sito per tutti) e `public/admin.html` (Admin). |
+| `src/app.html` | L'app, una sola pagina con stile e codice. È lo stesso codice per l'app su Claude e per il sito. |
+| `data/full.json` | Copia dei dati dell'app su Claude, da cui si costruisce il sito. |
+| `_tools/build.js` | Vercel lo esegue a ogni modifica e crea `public/index.html`, il sito per tutti. |
+| `_tools/sync_artifact.py` | Copia i dati dall'app su Claude in `data/full.json`. |
+| `_tools/artifact_html.py` | Prepara la pagina da pubblicare sull'app su Claude dopo una modifica al codice, con i dati attuali. |
 | `static/` | Icone, manifest per l'icona sul telefono, `robots.txt`. |
-| `_tools/sync_artifact.py` | Solo per il passaggio dalla vecchia versione dell'app su Claude: copia i dati in `data/full.json` e si ferma da solo quando l'Admin del sito è in uso. |
 
 Il sito per tutti **non contiene** gli orari non ancora sbloccati né il codice admin.
 Con "Solo classi" acceso non contiene nemmeno i nomi dei giocatori: la build lo controlla e si ferma se ne trova uno.
@@ -25,18 +26,26 @@ accetta solo le modifiche fatte dal proprietario: quelle di Claude verrebbero bl
 
 ## Come si aggiorna
 
-**Marco**: apre l'Admin, al primo uso incolla il suo codice d'accesso GitHub (resta solo sul suo telefono),
-entra con il codice admin, modifica e preme **Pubblica**. Il sito si aggiorna in circa un minuto.
+**Marco** lavora nell'Admin dell'app su Claude e preme **Pubblica**: da lì i dati sono subito giusti nell'app su Claude.
 
-**Claude**:
-1. `git pull` prima di tutto: Marco potrebbe aver pubblicato dall'Admin.
-2. Modifica `data/full.json` (dati) o `src/app.html` (app). Per i dati: `rev` + 1 e `upd` con data e ora attuali; una partita per riga, come scrive l'Admin.
-3. Prova: `node _tools/build.js` deve finire con `ok`.
-4. Commit e push su `main`. Poi controlla che lo stato "Vercel" del commit sia `success`
+**Il sito per tutti** si aggiorna quando Claude copia i dati: ogni giorno alle 15:02, 17:02 e 20:02
+(attività programmata che si riprogramma da sola) e ogni volta che Marco lo chiede.
+1. Scarica la versione online dell'artifact (`read_file`, `index.html`).
+2. `python3 _tools/sync_artifact.py <file scaricato>` (0 = aggiornato, 1 = nessuna modifica).
+3. `node _tools/build.js` deve finire con `ok`; poi commit e push su `main`.
+4. Controlla che lo stato "Vercel" del commit diventi `success`
    (`gh api repos/pellegriniriccardo2024-source/cinque-in-campo/commits/<sha>/status`).
 
-Se Marco ha la pagina Admin aperta con dati vecchi e pubblica dopo una modifica di Claude,
-l'Admin se ne accorge, ricarica l'ultima versione e gli chiede di rifare la modifica: nessun dato si perde.
+**Dati dettati da Marco** (risultati, marcatori, orari): si modificano **sull'artifact**, mai direttamente in `data/full.json`,
+poi si copia sul sito come sopra.
+
+**Modifiche al codice**: si cambia `src/app.html`, si prova, poi
+`python3 _tools/artifact_html.py <artifact scaricato> <file>` e si pubblica quel file sull'artifact
+(con `base_version` della versione online, `shared_live: public`, titolo "Torneo 5 in campo"); infine push su GitHub.
+Se l'artifact è cambiato nel frattempo (Marco ha pubblicato), si riscarica e si rifà.
+
+Il codice sa fare anche da pagina Admin sul sito che salva su GitHub (`data-mode="admin"`), ma non viene pubblicata:
+Marco preferisce l'Admin dell'app su Claude.
 
 ## Regole di Marco, da rispettare sempre
 
@@ -47,6 +56,7 @@ l'Admin se ne accorge, ricarica l'ultima versione e gli chiede di rifare la modi
 - Nomi degli studenti, quasi tutti minorenni: sito escluso dai motori di ricerca; nell'Admin c'è l'interruttore "Solo classi".
 - Cognomi dettati a voce: se un nome è nuovo o somiglia a uno già presente, chiedere conferma prima di inserirlo.
 - Niente file zip: file singoli.
+- Fair play: si decide dai cartellini gialli e rossi della sola fase finale.
 - Fasi: gironi dal 2 novembre al 2 febbraio; mini-girone a 5 in un giorno tra il 3 e il 5 febbraio (10 partite da 6 minuti, passano 2); fase finale a 16 squadre dall'8 al 12 febbraio.
 - Gironi da 7 squadre: la sesta partita di una squadra vale solo per l'avversaria (campo `x`).
 - 4ªI: mai il mercoledì dalle 10:50 alle 11:50. Ogni uscita dalla classe dura 40 minuti, autorizzati dalla Dirigente.
@@ -60,7 +70,11 @@ l'Admin se ne accorge, ricarica l'ultima versione e gli chiede di rifare la modi
   `c: 0` = non conta in classifica; `x: 'a'|'b'` = non vale in classifica per quella squadra.
 - `b`: aggiunte a mano a marcatori (`g`) e MVP (`m`): `[nome, anno, classe, numero]`.
 - `tv`: giorni con orari visibili. `tvm`: partite con orario visibile.
-- `mini`: mini-girone `{d, t, min}`.
-- `br`: tabellone: `w` vincenti del mini-girone, `p` accoppiamenti fissati, `r` risultati e cartellini, `d` giorni, `gk` miglior portiere, `fp` punti fair play, `av` coppie da evitare.
+- `mini`: mini-girone `{d, t, min, teams, res}`: giorno, ora, minuti; `teams` = le 5 squadre fissate (`"anno|classe"`, nell'ordine A–E);
+  `res` = le 10 partite nell'ordine del programma: `{a, b, sa, sb, goals, mvp}`.
+- `br`: tabellone: `w` vincenti del mini-girone scelte a mano (se vuoto valgono le prime 2 della classifica del mini-girone),
+  `p` accoppiamenti fissati, `r` partite (`w` chi passa, `s` risultato scritto, `c` cartellini, `a`/`b` squadre, `goals`, `mvp`),
+  `d` giorni, `gk` miglior portiere, `fp` punti fair play, `av` coppie da evitare.
+- Marcatori e MVP sono una sola classifica per tutto il torneo: gironi, mini-girone e fase finale, senza azzerare.
 - `wk`: "La settimana in campo". `nx`: nomi simili già controllati e diversi. `anon`: Solo classi.
-- `salt`, `h`: impronta del codice admin (mai il codice). `rev`, `upd`: versione e ora. `src: "admin"`: dati salvati dall'Admin del sito.
+- `salt`, `h`: impronta del codice admin (mai il codice). `rev`, `upd`: versione e ora.

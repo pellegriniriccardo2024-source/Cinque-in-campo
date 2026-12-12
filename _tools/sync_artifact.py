@@ -1,9 +1,8 @@
-"""Solo per il periodo di passaggio: copia i dati dalla versione dell'app su Claude
-(artifact) in data/full.json. Si ferma se l'Admin del sito ha gia' pubblicato
-(campo "src": "admin"), perche' da quel momento la copia giusta e' data/full.json.
+"""Copia i dati dall'app su Claude (artifact) in data/full.json, da cui Vercel costruisce il sito.
+(Si fermerebbe se un giorno l'Admin del sito salvasse direttamente su GitHub: campo "src": "admin".)
 
 Uso: python3 _tools/sync_artifact.py <index.html scaricato dall'artifact>
-Esce con 0 = aggiornato, 1 = nessuna modifica, 2 = fermato (Admin del sito in uso).
+Esce con 0 = aggiornato, 1 = nessuna modifica, 2 = fermato.
 """
 import json, os, re, sys
 

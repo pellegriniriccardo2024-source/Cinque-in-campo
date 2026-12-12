@@ -1,8 +1,9 @@
 /* Build del sito "5 in Campo".
- * Legge src/app.html (l'app) e data/full.json (tutti i dati, unica copia) e crea public/:
- *   index.html  sito per tutti: senza Admin, senza orari non ancora sbloccati, senza codice admin;
- *               con "Solo classi" attivo anche senza nomi dei giocatori
- *   admin.html  pagina Admin: parte con gli stessi dati pubblici e carica quelli completi da GitHub
+ * Legge src/app.html (l'app) e data/full.json (i dati copiati dall'app su Claude) e crea public/index.html:
+ * il sito per tutti, senza Admin, senza orari non ancora sbloccati, senza codice admin;
+ * con "Solo classi" attivo anche senza nomi dei giocatori.
+ * (Il codice dell'app sa anche fare da pagina Admin che salva su GitHub, data-mode="admin":
+ *  non viene pubblicata perche' Marco usa l'Admin dell'app su Claude.)
  * Uso: node _tools/build.js            (Vercel lo esegue a ogni modifica del progetto)
  */
 'use strict';
@@ -35,13 +36,16 @@ function timeHidden(S, m) {
 function anonymize(S) {
   const names = new Set();
   const take = (n) => { n = String(n || '').trim(); if (n) names.add(n); };
-  for (const m of S.m) {
-    if (!m.r) continue;
-    for (const q of m.r.goals || []) {
+  const strip = (r) => {
+    if (!r) return;
+    for (const q of r.goals || []) {
       if (q.n && !/^autogol$/i.test(String(q.n).trim())) { take(q.n); q.n = '·'; }
     }
-    if (m.r.mvp && m.r.mvp.n) { take(m.r.mvp.n); m.r.mvp.n = '·'; }
-  }
+    if (r.mvp && r.mvp.n) { take(r.mvp.n); r.mvp.n = '·'; }
+  };
+  for (const m of S.m) strip(m.r);
+  for (const r of (S.mini && S.mini.res) || []) strip(r);
+  for (const id of Object.keys((S.br && S.br.r) || {})) strip(S.br.r[id]);
   for (const k of ['g', 'm']) for (const e of (S.b && S.b[k]) || []) { if (e[0]) { take(e[0]); e[0] = '·'; } }
   if (S.br && S.br.gk && S.br.gk.n) { take(S.br.gk.n); S.br.gk.n = ''; }
   const list = [...names].filter((n) => n.length > 1).sort((a, b) => b.length - a.length);
@@ -108,7 +112,6 @@ if (full.anon) {
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), page('public', pub));
-fs.writeFileSync(path.join(OUT, 'admin.html'), page('admin', pub));
 for (const f of fs.readdirSync(path.join(ROOT, 'static'))) fs.copyFileSync(path.join(ROOT, 'static', f), path.join(OUT, f));
 
 console.log('ok · rev ' + full.rev + ' · ' + full.m.length + ' partite · orari nascosti tolti dal sito: ' + hidden
