@@ -450,7 +450,7 @@ table.cl td.pt{font-family:var(--cond);font-style:italic;font-weight:800;font-si
 .mia .mv b{font-family:var(--cond);font-weight:700;font-size:21px}
 }
 @media screen{.gtm{font-family:var(--cond);font-weight:700;font-size:16px;letter-spacing:.3px}.pl .nm{font-family:var(--cond);font-weight:700;font-size:20px}.pl .k{font-family:var(--cond);font-style:italic;font-weight:800;font-size:26px}}
-.av{display:inline-flex;flex:none;vertical-align:middle;line-height:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}.av svg{display:block}.gls{display:flex;flex-direction:column;gap:7px}.gline{display:flex;flex-wrap:wrap;align-items:center;gap:5px 11px}.gtm{font-weight:800;color:var(--tx);margin-right:2px}.gsc{display:inline-flex;align-items:center;gap:5px;color:var(--tx);font-weight:600}.gsc.og{color:var(--mu);font-style:italic}.mvp .av{margin:0 5px 0 2px}.pl{grid-template-columns:30px 36px 1fr auto}.star .tile .av{display:flex;width:72px;margin:8px auto 0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}.bm .gls.bsc{padding-bottom:10px}@media screen and (prefers-color-scheme:dark){.btn.sec{background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 60%)}}</style></head><body><div id="app"></div><script id="state" type="application/json">null</script><script id="code">
+.av{display:inline-flex;flex:none;vertical-align:middle;line-height:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}.av svg{display:block}.gls{display:flex;flex-direction:column;gap:7px}.gline{display:flex;flex-wrap:wrap;align-items:center;gap:5px 11px}.gtm{font-weight:800;color:var(--tx);margin-right:2px}.gsc{display:inline-flex;align-items:center;gap:5px;color:var(--tx);font-weight:600}.gsc.og{color:var(--mu);font-style:italic}.mvp .av{margin:0 5px 0 2px}.pl{grid-template-columns:30px 36px 1fr auto}.star .tile .av{display:flex;width:72px;margin:8px auto 0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}.bm .gls.bsc{padding-bottom:10px}@media screen and (prefers-color-scheme:dark){.btn.sec{background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 60%)}}.ldy{position:relative;margin:20px 0 6px;padding:14px 12px 4px;border-radius:16px;border:2.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--yb) border-box}.sech+.ldy{margin-top:16px}.ldt{position:absolute;top:-13px;left:14px;transform:skewX(-12deg);background:var(--lime,#c8ff2e);color:var(--on-lime,#0a1020);font-family:var(--cond,inherit);font-style:italic;font-weight:800;font-size:15px;line-height:1.35;letter-spacing:1.2px;text-transform:uppercase;padding:1px 11px;border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.35)}.ldy .ld{grid-template-columns:6px 1fr auto;gap:10px}.ldy .ld+.ld{border-top:1px dashed var(--ln)}.ldy .ld:first-of-type{border-top:0}.ldy .yb{width:6px;align-self:stretch;border-radius:3px;min-height:26px}</style></head><body><div id="app"></div><script id="state" type="application/json">null</script><script id="code">
 (function(){
 'use strict';
 var CSS=document.getElementById('css').textContent;
@@ -843,14 +843,21 @@ function viewHome(){
     h('p',{style:'margin:0'},'Quali squadre sono in ogni girone, per anno e per colore di girone.')));
 
   /* in testa per girone */
-  var lead=[];
-  GR.forEach(function(g){GROUPS[g].forEach(function(cls,gi){
-    var rows=table(g,gi);if(!rows.length||!rows[0].g)return;
-    var top=rows.filter(function(r){return r.key===rows[0].key;}),col=FIELD_COL[GCOL[g][gi]];
-    lead.push(h('div',{class:'ld'},h('span',{class:'y',style:'background:'+col+';color:#fff'},g+'ª'),
-      h('span',{class:'n'},top.map(function(r){var f=form(g,r.x);return cl(g,r.x)+(f?' '+f:'');}).join(' · '),h('small',null,GROUPS[g].length>1?'Girone '+(gi+1)+(top.length>1?' · a pari merito':''):(top.length>1?'a pari merito':''))),
-      h('span',{class:'p2'},rows[0].pt+' pt · '+rows[0].g+' g')));
-  });});
+  var lead=[],YN={'1':'Prime','2':'Seconde','3':'Terze','4':'Quarte','5':'Quinte'};
+  GR.forEach(function(g){
+    var items=[];
+    GROUPS[g].forEach(function(cls,gi){
+      var rows=table(g,gi);if(!rows.length||!rows[0].g)return;
+      var top=rows.filter(function(r){return r.key===rows[0].key;}),col=FIELD_COL[GCOL[g][gi]];
+      items.push(h('div',{class:'ld'},h('span',{class:'yb',style:'background:'+col}),
+        h('span',{class:'n'},top.map(function(r){var f=form(g,r.x);return cl(g,r.x)+(f?' '+f:'');}).join(' · '),h('small',null,GROUPS[g].length>1?'Girone '+(gi+1)+(top.length>1?' · a pari merito':''):(top.length>1?'a pari merito':''))),
+        h('span',{class:'p2'},rows[0].pt+' pt · '+rows[0].g+' g')));
+    });
+    if(!items.length)return;
+    /* cornice dell'anno: bordo con i colori dei suoi gironi */
+    var cols=GCOL[g].map(function(c){return FIELD_COL[c];}),yb=cols.length>1?'linear-gradient(120deg,'+cols[0]+' 0%,'+cols[0]+' 35%,'+cols[1]+' 65%,'+cols[1]+' 100%)':cols[0];
+    lead.push(h('div',{class:'ldy',style:'--yb:'+yb},h('span',{class:'ldt'},YN[g]),items));
+  });
   if(lead.length)root.append(h('div',{class:'box'},
     h('div',{class:'sech'},h('h3',null,'In testa'),h('button',{class:'link',onclick:function(){go('classifiche');}},'Classifiche ›')),lead));
 
