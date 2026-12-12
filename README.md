@@ -17,6 +17,10 @@ calendario, risultati, classifiche, marcatori, MVP e tabellone della fase finale
 | `_tools/artifact_html.py` | Prepara la pagina da pubblicare sull'app su Claude dopo una modifica al codice, con i dati attuali. |
 | `static/` | Icone, manifest per l'icona sul telefono, `robots.txt`. |
 
+Grafica: tema «notte da stadio» (scuro se il telefono è in modalità scura, chiaro altrimenti; la stampa resta bianca),
+carattere Barlow Condensed incorporato nella pagina (SIL Open Font License), maglie delle classi disegnate nel codice
+(colore del girone, disegno diverso per ogni classe), badge 🔥 (3 vittorie di fila) e 🧱 (nessun gol subito nelle ultime 2).
+
 Il sito per tutti **non contiene** gli orari non ancora sbloccati né il codice admin.
 Con "Solo classi" acceso non contiene nemmeno i nomi dei giocatori: la build lo controlla e si ferma se ne trova uno.
 Il sito è escluso dai motori di ricerca (meta robots, `robots.txt`, intestazione `X-Robots-Tag`).
