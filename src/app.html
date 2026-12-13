@@ -507,7 +507,7 @@ table.cl td.pt{font-family:var(--cond);font-style:italic;font-weight:800;font-si
 .warnb{animation:cicText 1s linear infinite;color:#ff5b2e!important}
 .champ{animation:cicChamp2 1.4s ease-in-out infinite}
 }
-.sfo .ld{grid-template-columns:6px 1fr auto auto;gap:10px}.sfo .qsym{margin-left:0}.sfo .ld .n small{display:block;margin-top:2px}.sfo .ld.tie .n{color:var(--tx);font-family:var(--cond,inherit);font-weight:700;font-size:19px;line-height:1.2}.tri{color:#ff8a2b;animation:cicText 1s linear infinite}.prov{background:#ff8a2b;color:#1a0d00;font-family:var(--cond,inherit);font-style:italic;font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:2px 10px;border-radius:99px;white-space:nowrap}.sfoc{margin:16px 0 0;text-align:center;font-size:15px}.sfoc b{font-family:var(--cond,inherit);font-style:italic;font-weight:800;font-size:19px}.ldy.mini .ldt{background:#ff3b3b;color:#fff}.spw{display:block;font-size:12.5px;margin-top:3px;white-space:normal;color:var(--tx);font-weight:700}.qsym.qS,.qleg i.qS{background:#ff8a2b}table.cl tr.qS td{background:color-mix(in srgb,#ff8a2b 16%,var(--card))}table.cl tr.qS td.pos{box-shadow:inset 5px 0 #ff8a2b}</style></head><body><div id="app"></div><script id="state" type="application/json">null</script><script id="code">
+.sfo .ld{grid-template-columns:6px 1fr auto auto;gap:10px}.sfo .qsym{margin-left:0}.sfo .ld .n small{display:block;margin-top:2px}.sfo .ld.tie .n{color:var(--tx);font-family:var(--cond,inherit);font-weight:700;font-size:19px;line-height:1.2}.tri{color:#ff8a2b;animation:cicText 1s linear infinite}.prov{background:#ff8a2b;color:#1a0d00;font-family:var(--cond,inherit);font-style:italic;font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:2px 10px;border-radius:99px;white-space:nowrap}.sfoc{margin:16px 0 0;text-align:center;font-size:15px}.sfoc b{font-family:var(--cond,inherit);font-style:italic;font-weight:800;font-size:19px}.ldy.mini .ldt{background:#ff3b3b;color:#fff}.spw{display:block;font-size:12.5px;margin-top:3px;white-space:normal;color:var(--tx);font-weight:700}.qsym.qS,.qleg i.qS{background:#ff8a2b}table.cl tr.qS td{background:color-mix(in srgb,#ff8a2b 16%,var(--card))}table.cl tr.qS td.pos{box-shadow:inset 5px 0 #ff8a2b}.ldy.clk{cursor:pointer;transition:transform .12s}.ldy.clk:active{transform:scale(.985)}.ldy.clk:focus-visible{outline:3px solid var(--lime,#c8ff2e);outline-offset:3px}.ldgo{position:absolute;top:-12px;right:12px;background:var(--card);color:var(--ac);font-family:var(--cond,inherit);font-weight:700;font-size:13px;letter-spacing:.6px;text-transform:uppercase;padding:1px 9px;border-radius:8px;line-height:1.6}</style></head><body><div id="app"></div><script id="state" type="application/json">null</script><script id="code">
 (function(){
 'use strict';
 var CSS=document.getElementById('css').textContent;
@@ -901,10 +901,13 @@ function sfoBox(){
     else Q.second.filter(function(e){return e.g===g;}).forEach(function(e){items.push(row(e,'qB','Girone '+(e.gi+1)+' · migliore seconda'));});
     if(!items.length)return;
     var cols=GCOL[g].map(function(c){return FIELD_COL[c];}),yb=cols.length>1?'linear-gradient(120deg,'+cols[0]+' 0%,'+cols[0]+' 35%,'+cols[1]+' 65%,'+cols[1]+' 100%)':cols[0];
-    box.append(h('div',{class:'ldy',style:'--yb:'+yb},h('span',{class:'ldt'},YN[g]),items));
+    var toCl=function(){ui.cg=g;go('classifiche');};
+    box.append(h('div',{class:'ldy clk',style:'--yb:'+yb,role:'button',tabindex:'0','aria-label':'Classifiche delle '+YN[g].toLowerCase(),onclick:toCl,
+      onkeydown:function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toCl();}}},h('span',{class:'ldt'},YN[g]),h('span',{class:'ldgo'},'Classifica ›'),items));
   });
   var mi=Q.mini.map(function(e){return row(e,'qR',e.g==='3'?'3ª classificata':'Girone '+(e.gi+1)+' · seconda peggiore');});
-  if(mi.length)box.append(h('div',{class:'ldy mini',style:'--yb:#c0392b'},h('span',{class:'ldt'},'Mini-girone · passano 2 su 5'),mi));
+  if(mi.length)box.append(h('div',{class:'ldy mini clk',style:'--yb:#c0392b',role:'button',tabindex:'0','aria-label':'Pagina del mini-girone',onclick:function(){go('mini');},
+    onkeydown:function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go('mini');}}},h('span',{class:'ldt'},'Mini-girone · passano 2 su 5'),h('span',{class:'ldgo'},'Apri ›'),mi));
   var nF=Q.first.length+Q.second.length+(Q.sec3?1:0);
   box.append(h('p',{class:'sfoc'},h('b',null,nF+' in fase finale'),' + 2 dal mini-girone = ',h('b',null,(nF+2)+' squadre')));
   box.append(h('div',{class:'row',style:'gap:8px;margin-top:8px'},
