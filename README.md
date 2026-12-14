@@ -63,6 +63,7 @@ Marco preferisce l'Admin dell'app su Claude.
 - Fair play: si decide dai cartellini gialli e rossi della sola fase finale.
 - Fasi: gironi dal 2 novembre al 2 febbraio; mini-girone a 5 in un giorno tra il 3 e il 5 febbraio (10 partite da 6 minuti, passano 2); fase finale a 16 squadre dall'8 al 12 febbraio.
 - Gironi da 7 squadre: la sesta partita di una squadra vale solo per l'avversaria (campo `x`).
+- Pari punti nello stesso girone (deciso da Marco il 14/12/2026): tra prima e seconda decide lo scontro diretto, poi la differenza reti (mai spareggio). Tra seconda e terza (nella 3ª, girone unico, anche tra terza e quarta) decide lo scontro diretto; se non si sono mai affrontate, o lo scontro diretto è finito pari, spareggio. Seconde di gironi diversi a pari punti: spareggio. Al mini-girone va sempre la peggiore seconda (niente ripescaggio delle terze). Caso raro da guardare a mano a fine gironi: tre o più squadre a pari punti in testa, quando prima e seconda non si sono mai affrontate (l'app usa la classifica avulsa, Marco vuole la differenza reti).
 - 4ªI: mai il mercoledì dalle 10:50 alle 11:50. Ogni uscita dalla classe dura 40 minuti, autorizzati dalla Dirigente.
 - "La settimana in campo": ogni venerdì alle 14:45, otto voci (Giocatore, Squadra, Partita, Difesa d'acciaio, Attacco, Sorpresa, In striscia, Nuova capolista), pubblicata solo dopo l'ok di Marco. Dopo le vacanze di Natale si riprende l'8 gennaio.
 - Con Marco: risposte in italiano, brevi, leggibili sul telefono.

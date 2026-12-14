@@ -761,7 +761,7 @@ function viewClassifiche(){
           h('td',null,r.g),h('td',null,r.v),h('td',null,r.n),h('td',null,r.p),h('td',null,r.gf),h('td',null,r.gs),h('td',null,(dr>0?'+':'')+dr));
       })))));
   });
-  root.append(h('p',{class:'legend'},'Vittoria 3 punti, pareggio 1, sconfitta 0. A parità di punti conta lo scontro diretto, se giocato. Se resta la parità per un posto in fase finale o al mini-girone si gioca uno spareggio (vedi Regolamento); per le altre posizioni contano differenza reti e gol fatti.'));
+  root.append(h('p',{class:'legend'},'Vittoria 3 punti, pareggio 1, sconfitta 0. A parità di punti conta lo scontro diretto, poi differenza reti e gol fatti. Tra seconda e terza, se non si sono mai affrontate o lo scontro diretto è finito pari, si gioca uno spareggio. Per le classi terze, che giocano in un girone unico, lo spareggio si applica allo stesso modo sia tra seconda e terza sia tra terza e quarta. Dettagli nel Regolamento.'));
   if(S.m.some(function(m){return m.g===ui.cg&&m.x;}))root.append(h('p',{class:'legend'},'Con 7 squadre una squadra gioca 6 partite: '+S.m.filter(function(m){return m.g===ui.cg&&m.x;}).map(function(m){return cl(m.g,m.a)+'–'+cl(m.g,m.b)+' vale solo per '+cl(m.g,m.x==='a'?m.b:m.a);}).join('; ')+'.'));
   root.append(backHome(true));
   return root;
@@ -850,19 +850,28 @@ function miaBox(){
 }
 /* ---------- Se finisse oggi e spareggi ---------- */
 var YN={'1':'Prime','2':'Seconde','3':'Terze','4':'Quarte','5':'Quinte'};
-/* chi spareggerebbe oggi: a pari punti con scontro diretto pari (nello stesso girone, se si sono gia' affrontate)
-   oppure seconde di gironi diversi a pari punti, quando c'e' un posto in palio */
+/* chi spareggerebbe oggi (regole di Marco, 14/12/2026):
+   - stesso girone, a pari punti, solo tra seconda e terza (nella 3ª, girone unico, anche tra terza e quarta):
+     se si sono affrontate decide lo scontro diretto (spareggio se e' finito pari);
+     se non si sono mai affrontate e non si affronteranno piu', spareggio;
+     se devono ancora affrontarsi, decidera' quella partita: niente spareggio per ora
+   - tra prima e seconda mai spareggio: scontro diretto, poi differenza reti (ordine di table())
+   - seconde di gironi diversi a pari punti */
 function spareggi(Q){
   var gs={},warn={};
   GR.forEach(function(g){gs[g]=GROUPS[g].map(function(c,gi){return table(g,gi);});});
-  var met=function(g,a,b){return S.m.some(function(m){return m.g===g&&((m.a===a&&m.b===b)||(m.a===b&&m.b===a))&&played(m)&&m.c!==0&&!m.x;});};
-  var same=function(g,a,b){return !!(a&&b&&a.g>0&&b.g>0&&a.pt===b.pt&&a.mp===b.mp&&a.md===b.md&&a.mg===b.mg&&met(g,a.x,b.x));};
-  var inMini=function(g,x){return Q.mini.some(function(e){return e.g===g&&e.x===x;});};
+  var vs=function(m,g,a,b){return m.g===g&&((m.a===a&&m.b===b)||(m.a===b&&m.b===a))&&m.c!==0&&!m.x;};
+  var met=function(g,a,b){return S.m.some(function(m){return vs(m,g,a,b)&&played(m);});};
+  var left=function(g,a,b){return S.m.some(function(m){return vs(m,g,a,b)&&!played(m);});};
+  var same=function(g,a,b){
+    if(!(a&&b&&a.g>0&&b.g>0&&a.pt===b.pt))return false;
+    if(met(g,a.x,b.x))return a.mp===b.mp&&a.md===b.md&&a.mg===b.mg;
+    return !left(g,a.x,b.x);
+  };
   var flag=function(g,x,y){var k=g+'|'+x;warn[k]=warn[k]||[];if(warn[k].indexOf(y)<0)warn[k].push(y);};
   GR.forEach(function(g){
     gs[g].forEach(function(rows){
-      (g==='3'?[1,2]:[0,1]).forEach(function(k){
-        if(g!=='3'&&k===0&&!(rows[1]&&inMini(g,rows[1].x)))return; /* prima e seconda entrambe dentro: nessun posto in palio */
+      (g==='3'?[1,2]:[1]).forEach(function(k){
         if(same(g,rows[k],rows[k+1])){flag(g,rows[k].x,rows[k+1].x);flag(g,rows[k+1].x,rows[k].x);}
       });
     });
@@ -1378,7 +1387,7 @@ function viewRegole(){
       h('li',null,h('b',null,'Durata delle partite. '),'Gironi, ottavi, quarti e finale 3°/4° posto: ',h('b',null,'2 tempi da 10 minuti'),'. Semifinali: ',h('b',null,'2 tempi da 15 minuti'),'. Finale: ',h('b',null,'4 tempi da 10 minuti'),', come previsto dai Giochi della Gioventù. In caso di pareggio nella fase finale: ',h('b',null,'un tempo supplementare da 5 minuti'),' (in finale ',h('b',null,'due tempi da 5'),') e poi 5 rigori per squadra; se serve, un rigore a testa a oltranza.'),
       h('li',null,h('b',null,'Punti: '),'vittoria 3, pareggio 1, sconfitta 0.'),
       h('li',null,h('b',null,'Espulsioni: '),'chi riceve il cartellino rosso esce dal campo e non rientra per il resto della partita; al suo posto entra un compagno dalla panchina. L’espulsione vale solo per quella partita: dalla partita successiva il giocatore può tornare in campo.'),
-      h('li',null,h('b',null,'A pari punti: '),'nello stesso girone decide lo scontro diretto. Se la parità resta, oppure se sono a pari punti seconde di gironi diversi, e in palio c’è un posto (fase finale diretta o mini-girone), si gioca uno ',h('b',null,'spareggio'),': una partita da 2 tempi da 10 minuti e, in caso di pareggio, subito 5 rigori per squadra, il 3 febbraio mattina prima del mini-girone. Per le altre posizioni contano la differenza reti e poi i gol fatti.'),
+      h('li',null,h('b',null,'A pari punti: '),'nello stesso girone decide lo scontro diretto, poi la differenza reti e i gol fatti. Tra seconda e terza, se le due squadre non si sono mai affrontate o lo scontro diretto è finito pari, si gioca uno ',h('b',null,'spareggio'),'. Per le classi terze, che giocano in un girone unico, lo spareggio si applica allo stesso modo sia tra seconda e terza sia tra terza e quarta, se finiscono a pari punti. Spareggio anche tra le seconde di gironi diversi a pari punti, per il posto diretto in fase finale. Lo spareggio è una partita da 2 tempi da 10 minuti e, in caso di pareggio, subito 5 rigori per squadra, il 3 febbraio mattina prima del mini-girone.'),
       h('li',null,h('b',null,'Gironi da 7 squadre: '),'nei gironi Verde (1ª), Arancione (4ª) e Azzurro (5ª) ogni squadra deve giocare 5 partite, ma con 7 squadre una ne gioca per forza 6. La sesta partita si gioca lo stesso, ma vale in classifica solo per l’avversaria: 1ªN–1ªP del 25 gennaio vale solo per 1ªP; 4ªN–4ªE del 27 gennaio vale solo per 4ªE; 5ªB–5ªP del 29 gennaio vale solo per 5ªB.'),
       h('li',null,h('b',null,'Giorni: '),'lun prime · mar terze · mer quarte · gio seconde · ven quinte (con qualche eccezione).'),
       h('li',null,h('b',null,'Pausa natalizia: '),'si riprende il 7 gennaio.'),
