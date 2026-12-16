@@ -938,9 +938,9 @@ function viewHome(){
     h('p',null,'Stagione 2026/27'),
     h('p',{class:'school'},'Liceo tecnologico Galileo Galilei'),
     h('div',{class:'phases'},
-      h('button',{class:'ph',onclick:function(){ui.fh=true;go('classifiche');}},h('b',null,'1 · Fase a gironi ›'),h('span',null,'dal 2 novembre al 2 febbraio'),h('span',{class:'qq'},'14 qualificate')),
-      h('button',{class:'ph',onclick:function(){go('mini');}},h('b',null,'2 · Mini-girone a 5 ›'),h('span',null,(miniWhen().day?miniWhen().txt:'in un solo giorno tra il 3 e il 5 febbraio')+' · partite da '+miniWhen().len+' minuti'),h('span',{class:'qq'},'2 qualificate')),
-      h('button',{class:'ph',onclick:function(){go('tabellone');}},h('b',null,'3 · Fase finale ›'),h('span',null,'dall’8 al 12 febbraio · eliminazione diretta a 16 squadre'))),
+      h('button',{class:'ph',onclick:function(){ui.fh=true;go('classifiche');}},h('b',null,'1 · Fase a gironi ›'),h('span',null,'dal 2 novembre al 29 gennaio'),h('span',{class:'qq'},'14 qualificate')),
+      h('button',{class:'ph',onclick:function(){go('mini');}},h('b',null,'2 · Mini-girone a 5 ›'),h('span',null,miniWhen().txt+' · partite da '+miniWhen().len+' minuti'),h('span',{class:'qq'},'2 qualificate')),
+      h('button',{class:'ph',onclick:function(){go('tabellone');}},h('b',null,'3 · Fase finale ›'),h('span',null,'dal 2 al 5 febbraio · eliminazione diretta a 16 squadre'))),
     h('div',{class:'cta'},
       h('button',{class:'p',onclick:function(){go('partite');}},'Calendario'),
       h('button',{class:'s',onclick:function(){go('classifiche');}},'Classifiche'))));
@@ -1058,10 +1058,10 @@ function viewSettimana(){
 /* ---------- mini-girone a 5 ---------- */
 var MINI_ORDER=[[0,1],[2,4],[0,3],[1,2],[3,4],[0,2],[1,4],[2,3],[0,4],[1,3]];
 function addMin(t,n){var p=(t||'09:00').split(':').map(Number),x=p[0]*60+p[1]+n;return ('0'+Math.floor(x/60)%24).slice(-2)+':'+('0'+x%60).slice(-2);}
-function miniKnown(){return !!(ui.admin||S.mini.d);}
+function miniKnown(){return !!((ui.admin||S.mini.d)&&S.mini.t);}
 function miniWhen(){
   var m=S.mini,len=+m.min||6,end=addMin(m.t,len*MINI_ORDER.length);
-  return {len:len,end:end,day:m.d?dlabel(m.d):'',txt:(m.d?dlabel(m.d):'In un solo giorno tra il 3 e il 5 febbraio')+(miniKnown()?' · dalle '+m.t+' alle '+end:'')};
+  return {len:len,end:end,day:m.d?dlabel(m.d):'',txt:(m.d?dlabel(m.d):'Lunedì 1 febbraio')+(miniKnown()?' · dalle '+m.t+' alle '+end:' · orario da definire')};
 }
 
 /* ---------- schema di svolgimento del mini-girone ---------- */
@@ -1382,15 +1382,15 @@ function viewRegole(){
     h('p',{style:'margin:0'},'5 in Campo 2026/27 · Liceo tecnologico Galileo Galilei')));
   var rules=h('div',{class:'box'},h('h3',null,'Come si gioca'),
     h('ul',{class:'rules'},
-      h('li',null,h('b',null,'Fase a gironi: '),'dal 2 novembre al 2 febbraio. Ogni anno ha uno o due gironi, ognuno con il suo colore.'),
-      h('li',null,h('b',null,'Mini-girone a 5: '),'in un solo giorno tra il 3 e il 5 febbraio: 10 partite da '+miniWhen().len+' minuti. Ci giocano la terza classificata della 3ª e la seconda peggiore di ogni anno (1ª, 2ª, 4ª e 5ª). Vittoria 3 punti, pareggio 1 punto. Le prime 2 vanno in fase finale; a pari punti: scontro diretto, differenza reti, gol fatti e, se serve ancora, i rigori.'),
+      h('li',null,h('b',null,'Fase a gironi: '),'dal 2 novembre al 29 gennaio. Ogni anno ha uno o due gironi, ognuno con il suo colore.'),
+      h('li',null,h('b',null,'Mini-girone a 5: '),miniWhen().txt+'. Si giocano 10 partite da '+miniWhen().len+' minuti. Ci giocano la terza classificata della 3ª e la seconda peggiore di ogni anno (1ª, 2ª, 4ª e 5ª). Vittoria 3 punti, pareggio 1 punto. Le prime 2 vanno in fase finale; a pari punti: scontro diretto, differenza reti, gol fatti e, se serve ancora, i rigori.'),
       h('li',null,h('b',null,'Conta il piazzamento: '),'per il mini-girone conta il piazzamento nel girone, non i punti: la seconda peggiore va al mini-girone anche se ha meno punti della terza dell’altro girone.'),
-      h('li',null,h('b',null,'Fase finale: '),'dall’8 al 12 febbraio, eliminazione diretta a 16 squadre.'),
+      h('li',null,h('b',null,'Fase finale: '),'dal 2 al 5 febbraio, eliminazione diretta a 16 squadre.'),
       h('li',null,h('b',null,'Durata delle partite. '),'Gironi, ottavi, quarti e finale 3°/4° posto: ',h('b',null,'2 tempi da 10 minuti'),'. Semifinali: ',h('b',null,'2 tempi da 15 minuti'),'. Finale: ',h('b',null,'4 tempi da 10 minuti'),', come previsto dai Giochi della Gioventù. In caso di pareggio nella fase finale: ',h('b',null,'un tempo supplementare da 5 minuti'),' (in finale ',h('b',null,'due tempi da 5'),') e poi 5 rigori per squadra; se serve, un rigore a testa a oltranza.'),
       h('li',null,h('b',null,'Punti: '),'vittoria 3, pareggio 1, sconfitta 0.'),
       h('li',null,h('b',null,'Squadra assente: '),'se una squadra non si presenta, perde 6–0 a tavolino.'),
       h('li',null,h('b',null,'Espulsioni: '),'chi riceve il cartellino rosso esce dal campo e non rientra per il resto della partita; al suo posto entra un compagno dalla panchina. L’espulsione vale solo per quella partita: dalla partita successiva il giocatore può tornare in campo.'),
-      h('li',null,h('b',null,'A pari punti: '),'nello stesso girone decide lo scontro diretto, poi la differenza reti e i gol fatti. Tra seconda e terza, se le due squadre non si sono mai affrontate o lo scontro diretto è finito pari, si gioca uno ',h('b',null,'spareggio'),'. Per le classi terze, che giocano in un girone unico, lo spareggio si applica allo stesso modo sia tra seconda e terza sia tra terza e quarta, se finiscono a pari punti. Spareggio anche tra le seconde di gironi diversi a pari punti, per il posto diretto in fase finale. Lo spareggio è una partita da 2 tempi da 10 minuti e, in caso di pareggio, subito 5 rigori per squadra, il 3 febbraio mattina prima del mini-girone.'),
+      h('li',null,h('b',null,'A pari punti: '),'nello stesso girone decide lo scontro diretto, poi la differenza reti e i gol fatti. Tra seconda e terza, se le due squadre non si sono mai affrontate o lo scontro diretto è finito pari, si gioca uno ',h('b',null,'spareggio'),'. Per le classi terze, che giocano in un girone unico, lo spareggio si applica allo stesso modo sia tra seconda e terza sia tra terza e quarta, se finiscono a pari punti. Spareggio anche tra le seconde di gironi diversi a pari punti, per il posto diretto in fase finale. Lo spareggio è una partita da 2 tempi da 10 minuti e, in caso di pareggio, subito 5 rigori per squadra, lunedì 1 febbraio mattina, prima del mini-girone.'),
       h('li',null,h('b',null,'Gironi da 7 squadre: '),'nei gironi Verde (1ª), Arancione (4ª) e Azzurro (5ª) ogni squadra deve giocare 5 partite, ma con 7 squadre una ne gioca per forza 6. La sesta partita si gioca lo stesso, ma vale in classifica solo per l’avversaria: 1ªN–1ªP del 25 gennaio vale solo per 1ªP; 4ªN–4ªE del 27 gennaio vale solo per 4ªE; 5ªB–5ªP del 29 gennaio vale solo per 5ªB.'),
       h('li',null,h('b',null,'Giorni: '),'lun prime · mar terze · mer quarte · gio seconde · ven quinte (con qualche eccezione).'),
       h('li',null,h('b',null,'Pausa natalizia: '),'si riprende il 7 gennaio.'),
@@ -1635,7 +1635,7 @@ function bracketView(rounds,third){
   var cols=h('div',{class:'bkc'});
   rounds.forEach(function(rd,ri){
     var d=S.br.d&&S.br.d[RDATE['r'+ri]],col=h('div',{class:'kc r'+ri}),body=h('div',{class:'kb'});
-    col.append(h('div',{class:'kh'},RND[ri][1],h('small',null,d?dlabel(d):'8–12 febbraio')));
+    col.append(h('div',{class:'kh'},RND[ri][1],h('small',null,d?dlabel(d):'2–5 febbraio')));
     rd.forEach(function(m,i){
       var sl=h('div',{class:'kslot'+(ri<3?(i%2?' odd':' even'):'')});
       if(ri===3)sl.append(h('div',{class:'ktro'},'🏆'));
@@ -1649,7 +1649,7 @@ function bracketView(rounds,third){
   return h('div',null,
     h('div',{class:'kscroll'},h('div',{class:'bk'},cols)),
     h('p',{class:'khint'},'Scorri di lato per vedere tutto il tabellone →'),
-    h('div',{class:'k3'},h('div',{class:'gh'},'Finale 3º e 4º posto',h('small',null,d3?dlabel(d3):'8–12 febbraio')),bkMatch(third)));
+    h('div',{class:'k3'},h('div',{class:'gh'},'Finale 3º e 4º posto',h('small',null,d3?dlabel(d3):'2–5 febbraio')),bkMatch(third)));
 }
 
 function brCard(m){
@@ -1749,7 +1749,7 @@ function viewTabelloneVuoto(){
   var root=h('div'),rounds=emptyRounds();
   root.append(backHome());
   root.append(h('div',{class:'box'},h('h3',null,'Tabellone della fase finale'),
-    h('p',null,'16 squadre a eliminazione diretta, dall’8 al 12 febbraio. Partite da 2 tempi da 10 minuti, semifinali da 2 tempi da 15, la finale da 4 tempi da 10. In caso di pareggio: un tempo supplementare da 5 minuti (in finale due tempi da 5), poi 5 rigori per squadra.'),
+    h('p',null,'16 squadre a eliminazione diretta, dal 2 al 5 febbraio. Partite da 2 tempi da 10 minuti, semifinali da 2 tempi da 15, la finale da 4 tempi da 10. In caso di pareggio: un tempo supplementare da 5 minuti (in finale due tempi da 5), poi 5 rigori per squadra.'),
     h('p',{style:'margin:8px 0 0;color:var(--mu);font-weight:700'},'Gli accoppiamenti saranno definiti al termine della fase a gironi e del mini-girone.')));
   if(ui.admin)root.append(h('button',{class:'btn sec',style:'width:100%;margin-bottom:10px',onclick:function(){ui.bkEmpty=false;render();window.scrollTo(0,0);}},'‹ Torna alla simulazione'));
   root.append(bracketView(rounds,{id:'p3-0',a:null,b:null}));
@@ -1788,10 +1788,10 @@ function viewTabellone(){
     if(ui.admin)rounds.forEach(function(rd,ri){
       var d=S.br.d&&S.br.d[RDATE['r'+ri]];
       if(ri===3){
-        root.append(h('div',{class:'gh'},'Finale 3º e 4º posto',h('small',null,d?dlabel(d):'8–12 febbraio')));
+        root.append(h('div',{class:'gh'},'Finale 3º e 4º posto',h('small',null,d?dlabel(d):'2–5 febbraio')));
         root.append(brCard(third));
       }
-      root.append(h('div',{class:'gh'},RND[ri][1],h('small',null,d?dlabel(d):'8–12 febbraio')));
+      root.append(h('div',{class:'gh'},RND[ri][1],h('small',null,d?dlabel(d):'2–5 febbraio')));
       rd.forEach(function(m){root.append(brCard(m));});
     });
     if(!ui.admin){
@@ -1827,7 +1827,7 @@ function brAdmin(Q,T,pairs){
                          h('label',{class:'fl'},h('span',null,'Seconda'),sel((S.br.w||[])[1]||'',function(v){setW(1,v);}))));
   var dr=h('div',{class:'g2'}),ks=[['r16','Ottavi'],['qf','Quarti'],['sf','Semifinali'],['f','Finale']];
   ks.forEach(function(k){
-    dr.append(h('label',{class:'fl'},h('span',null,k[1]),h('input',{type:'date',min:'2027-02-08',max:'2027-02-12',value:(S.br.d&&S.br.d[k[0]])||'',onchange:function(e){S.br.d[k[0]]=e.target.value;ui.dirty=true;render();}})));
+    dr.append(h('label',{class:'fl'},h('span',null,k[1]),h('input',{type:'date',min:'2027-02-02',max:'2027-02-05',value:(S.br.d&&S.br.d[k[0]])||'',onchange:function(e){S.br.d[k[0]]=e.target.value;ui.dirty=true;render();}})));
   });
   box.append(h('h4',null,'Giorni'),dr);
   if(pairs&&brSim())box.append(h('p',{class:'sum'},'Fissare gli accoppiamenti e segnare chi passa si può solo quando si conoscono le 2 vincenti del mini-girone.'));
@@ -1981,10 +1981,10 @@ function nameCheck(){
   return bx;
 }
 function miniAdmin(){
-  var d=h('input',{type:'date',min:'2027-02-03',max:'2027-02-05',value:S.mini.d||''}),t=h('input',{type:'time',value:S.mini.t||'09:00'}),n=h('input',{type:'number',min:'1',inputmode:'numeric',value:S.mini.min||6});
+  var d=h('input',{type:'date',min:'2027-02-01',max:'2027-02-05',value:S.mini.d||''}),t=h('input',{type:'time',value:S.mini.t||''}),n=h('input',{type:'number',min:'1',inputmode:'numeric',value:S.mini.min||6});
   return h('div',{class:'box'},h('h3',null,'Mini-girone a 5'),h('p',null,'Giorno, ora di inizio e minuti per partita (10 partite).'),
     h('div',{class:'g3'},h('label',{class:'fl'},h('span',null,'Giorno'),d),h('label',{class:'fl'},h('span',null,'Inizio'),t),h('label',{class:'fl'},h('span',null,'Minuti'),n)),
-    h('button',{class:'btn sec',style:'width:100%',onclick:function(){S.mini.d=d.value||'';S.mini.t=t.value||'09:00';S.mini.min=Math.max(1,parseInt(n.value,10)||6);ui.dirty=true;render();}},'Salva mini-girone'),
+    h('button',{class:'btn sec',style:'width:100%',onclick:function(){S.mini.d=d.value||'';S.mini.t=t.value||'';S.mini.min=Math.max(1,parseInt(n.value,10)||6);ui.dirty=true;render();}},'Salva mini-girone'),
     h('button',{class:'btn',style:'width:100%;margin-top:8px',onclick:function(){go('mini');}},'Risultati del mini-girone ›'));
 }
 function codeBox(){
