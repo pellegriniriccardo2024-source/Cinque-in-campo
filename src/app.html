@@ -40,6 +40,7 @@ main.wrap{padding:12px 14px calc(120px + env(safe-area-inset-bottom))}
 .goals,.mvp,.note{margin:9px 0 0;font-size:14px;color:var(--mu)}
 .mvp{color:var(--gold);font-weight:700}
 .note{font-style:italic}
+.tav{margin:9px 0 0;font-size:15px;font-weight:800;color:var(--warn);text-align:center;letter-spacing:.2px}
 .empty{color:var(--mu);text-align:center;padding:28px 10px}
 .foot{color:var(--mu);font-size:12px;text-align:center;margin:20px 0 0}
 table.cl{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(20,33,58,.1)}
@@ -660,6 +661,7 @@ function card(m){
       h('button',{class:'tm a'+(win==='a'?' w':''),'aria-label':'Calendario di '+cl(m.g,m.a),onclick:function(){openTeam(m.g,m.a);}},cl(m.g,m.a)),
       h('span',{class:'pill'+(r?' sc':'')},r?r.sa+' – '+r.sb:'vs'),
       h('button',{class:'tm b'+(win==='b'?' w':''),'aria-label':'Calendario di '+cl(m.g,m.b),onclick:function(){openTeam(m.g,m.b);}},cl(m.g,m.b))),
+    r&&m.tav?h('p',{class:'tav'},Math.max(r.sa,r.sb)+'–'+Math.min(r.sa,r.sb)+' a tavolino'):null,
     r&&r.goals&&r.goals.length&&!anonOn()?goalsBox(r.goals,function(t){return [m.g,teamOf(m,t)];}):null,
     r&&r.mvp&&r.mvp.n?mvpLine(r.mvp,function(t){return [m.g,teamOf(m,t)];}):null,
     r&&m.c===0?h('p',{class:'note'},'Non conta in classifica'):null,
@@ -969,7 +971,7 @@ function viewHome(){
         return h('div',{class:'nx'},h('time',{class:tbd(m)?'tbd':pubCls(m)},mtime(m)),
           h('div',{class:'tt'},cl(m.g,m.a)+' – '+cl(m.g,m.b),
             m.f?h('small',null,h('i',{style:'display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:'+(FIELD_COL[m.f]||'#999')}),m.f):null),
-          played(m)?h('span',{class:'sc'},m.r.sa+'–'+m.r.sb):null);
+          played(m)?h('span',{class:'sc'},m.r.sa+'–'+m.r.sb+(m.tav?' a tavolino':'')):null);
       })));
   }else if(tot&&done===tot){
     root.append(h('div',{class:'box'},h('h3',null,'Torneo concluso'),h('p',null,'Tutte le partite sono state giocate.')));
@@ -1360,7 +1362,7 @@ function viewTeam(){
   done.forEach(function(m){
     var mine=m.a===x?m.r.sa:m.r.sb,his=m.a===x?m.r.sb:m.r.sa,o=mine>his?'V':mine<his?'P':'N';
     b2.append(h('div',{class:'tr'},h('div',{class:'tdt'},h('b',null,dRow(m.d)),h('small',null,mtime(m)+(m.f?' · '+m.f:''))),
-      h('div',{class:'tvs'},'contro ',oppBtn(m),m.c===0?h('small',{class:'tnc'},' · non conta'):null,m.x&&m[m.x]===x?h('small',{class:'tnc'},' · non vale in classifica'):null),
+      h('div',{class:'tvs'},'contro ',oppBtn(m),m.tav?h('small',{class:'tnc'},' · a tavolino'):null,m.c===0?h('small',{class:'tnc'},' · non conta'):null,m.x&&m[m.x]===x?h('small',{class:'tnc'},' · non vale in classifica'):null),
       h('span',{class:'tres r'+o},h('i',null,o),mine+'–'+his),adm(m)));
   });
   root.append(b2);
@@ -1386,6 +1388,7 @@ function viewRegole(){
       h('li',null,h('b',null,'Fase finale: '),'dall’8 al 12 febbraio, eliminazione diretta a 16 squadre.'),
       h('li',null,h('b',null,'Durata delle partite. '),'Gironi, ottavi, quarti e finale 3°/4° posto: ',h('b',null,'2 tempi da 10 minuti'),'. Semifinali: ',h('b',null,'2 tempi da 15 minuti'),'. Finale: ',h('b',null,'4 tempi da 10 minuti'),', come previsto dai Giochi della Gioventù. In caso di pareggio nella fase finale: ',h('b',null,'un tempo supplementare da 5 minuti'),' (in finale ',h('b',null,'due tempi da 5'),') e poi 5 rigori per squadra; se serve, un rigore a testa a oltranza.'),
       h('li',null,h('b',null,'Punti: '),'vittoria 3, pareggio 1, sconfitta 0.'),
+      h('li',null,h('b',null,'Squadra assente: '),'se una squadra non si presenta, perde 6–0 a tavolino.'),
       h('li',null,h('b',null,'Espulsioni: '),'chi riceve il cartellino rosso esce dal campo e non rientra per il resto della partita; al suo posto entra un compagno dalla panchina. L’espulsione vale solo per quella partita: dalla partita successiva il giocatore può tornare in campo.'),
       h('li',null,h('b',null,'A pari punti: '),'nello stesso girone decide lo scontro diretto, poi la differenza reti e i gol fatti. Tra seconda e terza, se le due squadre non si sono mai affrontate o lo scontro diretto è finito pari, si gioca uno ',h('b',null,'spareggio'),'. Per le classi terze, che giocano in un girone unico, lo spareggio si applica allo stesso modo sia tra seconda e terza sia tra terza e quarta, se finiscono a pari punti. Spareggio anche tra le seconde di gironi diversi a pari punti, per il posto diretto in fase finale. Lo spareggio è una partita da 2 tempi da 10 minuti e, in caso di pareggio, subito 5 rigori per squadra, il 3 febbraio mattina prima del mini-girone.'),
       h('li',null,h('b',null,'Gironi da 7 squadre: '),'nei gironi Verde (1ª), Arancione (4ª) e Azzurro (5ª) ogni squadra deve giocare 5 partite, ma con 7 squadre una ne gioca per forza 6. La sesta partita si gioca lo stesso, ma vale in classifica solo per l’avversaria: 1ªN–1ªP del 25 gennaio vale solo per 1ªP; 4ªN–4ªE del 27 gennaio vale solo per 4ªE; 5ªB–5ªP del 29 gennaio vale solo per 5ªB.'),
@@ -2004,6 +2007,7 @@ function openEditor(id){
   w.sa=r.sa==null?'':String(r.sa);w.sb=r.sb==null?'':String(r.sb);
   w.goals=clone(r.goals||[]);w.mn=r.mvp?r.mvp.n:'';w.mt=r.mvp?r.mvp.t:'a';
   w.c=(orig&&orig.c===0)?0:1;
+  w.tav=(orig&&orig.tav)?1:0;
   var err='',confirmDel=false,okDup=false,focusLast=false;
   var ov=h('div',{class:'ov',onclick:function(e){if(e.target===ov)close();}});
   document.getElementById('app').append(ov);
@@ -2055,6 +2059,7 @@ function openEditor(id){
         h('input',{type:'text',list:'plist',placeholder:'Cognome Nome',value:w.mn,autocomplete:'off','aria-label':'MVP',oninput:function(e){w.mn=e.target.value;}}),
         sel(['a','b'],w.mt,function(v){w.mt=v;},function(v){var c=v==='a'?w.a:w.b;return c?cl(w.g,c):'Squadra '+v.toUpperCase();})),
       h('label',{class:'row',style:'margin-top:14px'},h('input',{type:'checkbox',style:'width:22px;height:22px',checked:w.c!==0,onchange:function(e){w.c=e.target.checked?1:0;}}),h('span',null,'Conta per la classifica')),
+      h('label',{class:'row',style:'margin-top:8px'},h('input',{type:'checkbox',style:'width:22px;height:22px',checked:!!w.tav,onchange:function(e){w.tav=e.target.checked?1:0;}}),h('span',null,'Vittoria a tavolino (squadra assente)')),
       h('datalist',{id:'plist'},playerNames().map(function(n){return h('option',{value:n});})),
       err?h('p',{class:'err',role:'alert'},err):null,
       h('div',{class:'acts'},h('button',{class:'btn sec',onclick:close},'Annulla'),h('button',{class:'btn',onclick:save},'Salva')),
@@ -2078,6 +2083,7 @@ function openEditor(id){
     if(hasA){
       var goals=w.goals.filter(function(x){return x.n.trim()&&x.g>0;}).map(function(x){return {n:x.n.trim(),t:x.t,g:Math.floor(x.g)};});
       m.r={sa:Math.max(0,parseInt(w.sa,10)||0),sb:Math.max(0,parseInt(w.sb,10)||0),goals:goals,mvp:w.mn.trim()?{n:w.mn.trim(),t:w.mt}:null};
+      if(w.tav)m.tav=1;
     }
     var dup=S.m.filter(function(x){return x.id!==m.id&&x.g===m.g&&((x.a===m.a&&x.b===m.b)||(x.a===m.b&&x.b===m.a));})[0];
     if(dup&&!okDup){okDup=true;return fail('Questa partita esiste già il '+dlabel(dup.d)+'. Premi Salva di nuovo per tenerla comunque.');}
