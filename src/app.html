@@ -44,6 +44,13 @@ nav.bar button{position:relative}
 nav.bar .ndot{position:absolute;top:5px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 2px #0b1220;animation:cicPulse 1.6s ease-out infinite;pointer-events:none}
 .newtag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;font:800 12px/1.5 var(--cond,inherit);letter-spacing:.6px;text-transform:uppercase;vertical-align:middle;background:#ff2d2d;color:#fff;animation:cicTag 1s linear infinite}
 .novh{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:6px}.novh h3{margin:0}
+.novban{position:relative;display:block;width:calc(100% + 12px);margin:4px -6px 22px;padding:12px 14px 11px;border:0;border-radius:4px;transform:rotate(-3deg);text-align:center;cursor:pointer;
+  background:#ffd400;color:#111;box-shadow:0 8px 18px rgba(0,0,0,.35);animation:cicTape 1s linear infinite}
+@keyframes cicTape{0%,49.9%{background:#ffd400;color:#111}50%,100%{background:#111;color:#ffd400}}
+.novban::before,.novban::after{content:'';position:absolute;left:0;right:0;height:7px;background:repeating-linear-gradient(-45deg,#111 0 9px,#ffd400 9px 18px)}
+.novban::before{top:-7px;border-radius:4px 4px 0 0}.novban::after{bottom:-7px;border-radius:0 0 4px 4px}
+.novban .nvt{display:block;font:900 22px/1.05 var(--cond,inherit);letter-spacing:.8px;text-transform:uppercase}
+.novban .nvs{display:block;margin-top:3px;font-size:13.5px;font-weight:800}
 .box.nov{box-shadow:0 0 0 2px #ff2d2d,0 6px 18px rgba(255,45,45,.25)}
 .pl.gkx{opacity:.6}
 .gkin,.gkv{display:block;margin-bottom:8px}.gkin span,.gkv span{display:block;font-size:13px;font-weight:700;margin-bottom:3px}
@@ -826,7 +833,7 @@ function viewMvp(){return viewBoard('m','vg','Nessun MVP assegnato ancora.','MVP
 
 /* ---------- pallini rossi delle novità sui tasti in basso (chiesti da Marco il 17/12/2026) ----------
    ogni telefono ricorda cosa ha già visto; il pallino compare solo sui tasti cambiati e sparisce aprendoli */
-var DOT_TABS=['partite','classifiche','marcatori','mvp','portiere'],NOV_REG='gk1',dotSeen=null;
+var DOT_TABS=['partite','classifiche','marcatori','mvp','portiere'],dotSeen=null;
 function hsh(t){var x=5381,i;for(i=0;i<t.length;i++)x=((x<<5)+x+t.charCodeAt(i))|0;return (x>>>0).toString(36);}
 function tabSig(t){
   var J=JSON.stringify;
@@ -845,12 +852,16 @@ function seenGet(){
 }
 function markSeen(t){
   if(ui.admin)return;
-  var v=seenGet(),k=t==='regole'?NOV_REG:DOT_TABS.indexOf(t)>=0?tabSig(t):null;
-  if(k==null)return;
-  if(v[t]!==k){v[t]=k;seenSave();}
+  var v=seenGet(),ch=false;
+  if(DOT_TABS.indexOf(t)>=0){var g=tabSig(t);if(v[t]!==g){v[t]=g;ch=true;}}
+  if(S.nov&&S.nov.k&&(S.nov.go||'regole')===t&&v.nov!==S.nov.k){v.nov=S.nov.k;ch=true;}
+  if(ch)seenSave();
 }
 function hasDot(t){if(ui.admin||DOT_TABS.indexOf(t)<0)return false;var v=seenGet();return v[t]!==undefined&&v[t]!==tabSig(t);}
-function regNovita(){return !ui.admin&&seenGet().regole!==NOV_REG;}
+/* fascia «Novità» in Home: solo per le modifiche sostanziali (regole, date, fasi); per i risultati bastano i pallini.
+   Si cambia dai dati: S.nov = {k: chiave nuova, t: titolo, s: sottotitolo, go: pagina da aprire} */
+function novOn(){var n=S.nov;return !!(n&&n.k&&!ui.admin&&seenGet().nov!==n.k);}
+function regNovita(){return novOn()&&(S.nov.go||'regole')==='regole';}
 
 /* ---------- miglior portiere: media voto nella fase finale, minimo 2 partite (deciso da Marco il 17/12/2026) ---------- */
 var GK_MIN=2;
@@ -1037,6 +1048,8 @@ function viewHome(){
   var nT=GR.reduce(function(n,g){return n+classesOf(g).length;},0);
   var ds=S.m.map(function(m){return m.d;}).sort(),first=ds[0],last=ds[ds.length-1];
 
+  if(novOn())root.append(h('button',{class:'novban',onclick:function(){go(S.nov.go||'regole');},'aria-label':(S.nov.t||'Novità')+'. '+(S.nov.s||'')},
+    h('span',{class:'nvt'},'⚠ '+(S.nov.t||'Novità')),S.nov.s?h('span',{class:'nvs'},S.nov.s+' ›'):null));
   root.append(h('section',{class:'hero'},h('div',{class:'badge2'},h('img',{src:LOGO,alt:'Logo del torneo'})),
     h('div',{class:'kick'},'Torneo scolastico · calcio a 5'),
     h('h2',null,'5 in Campo'),
