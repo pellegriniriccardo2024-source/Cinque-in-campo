@@ -1386,7 +1386,7 @@ function viewRegole(){
       h('li',null,h('b',null,'Mini-girone a 5: '),miniWhen().txt+'. Si giocano 10 partite da '+miniWhen().len+' minuti. Ci giocano la terza classificata della 3ª e la seconda peggiore di ogni anno (1ª, 2ª, 4ª e 5ª). Vittoria 3 punti, pareggio 1 punto. Le prime 2 vanno in fase finale; a pari punti: scontro diretto, differenza reti, gol fatti e, se serve ancora, i rigori.'),
       h('li',null,h('b',null,'Conta il piazzamento: '),'per il mini-girone conta il piazzamento nel girone, non i punti: la seconda peggiore va al mini-girone anche se ha meno punti della terza dell’altro girone.'),
       h('li',null,h('b',null,'Fase finale: '),'dal 2 al 5 febbraio, eliminazione diretta a 16 squadre.'),
-      h('li',null,h('b',null,'Durata delle partite. '),'Gironi, ottavi, quarti e finale 3°/4° posto: ',h('b',null,'2 tempi da 10 minuti'),'. Semifinali: ',h('b',null,'2 tempi da 15 minuti'),'. Finale: ',h('b',null,'4 tempi da 10 minuti'),', come previsto dai Giochi della Gioventù. In caso di pareggio nella fase finale: ',h('b',null,'un tempo supplementare da 5 minuti'),' (in finale ',h('b',null,'due tempi da 5'),') e poi 5 rigori per squadra; se serve, un rigore a testa a oltranza.'),
+      h('li',null,h('b',null,'Durata delle partite. '),'Gironi e finale 3°/4° posto: ',h('b',null,'2 tempi da 10 minuti'),'. Ottavi e quarti: ',h('b',null,'2 tempi da 12 minuti'),'. Semifinali: ',h('b',null,'3 tempi da 10 minuti'),'. Finale: ',h('b',null,'4 tempi da 10 minuti'),', come previsto dai Giochi della Gioventù. In caso di pareggio nella fase finale: ',h('b',null,'un tempo supplementare da 5 minuti'),' (in finale ',h('b',null,'due tempi da 5'),') e poi 5 rigori per squadra; se serve, un rigore a testa a oltranza.'),
       h('li',null,h('b',null,'Punti: '),'vittoria 3, pareggio 1, sconfitta 0.'),
       h('li',null,h('b',null,'Squadra assente: '),'se una squadra non si presenta, perde 6–0 a tavolino.'),
       h('li',null,h('b',null,'Espulsioni: '),'chi riceve il cartellino rosso esce dal campo e non rientra per il resto della partita; al suo posto entra un compagno dalla panchina. L’espulsione vale solo per quella partita: dalla partita successiva il giocatore può tornare in campo.'),
@@ -1749,7 +1749,7 @@ function viewTabelloneVuoto(){
   var root=h('div'),rounds=emptyRounds();
   root.append(backHome());
   root.append(h('div',{class:'box'},h('h3',null,'Tabellone della fase finale'),
-    h('p',null,'16 squadre a eliminazione diretta, dal 2 al 5 febbraio. Partite da 2 tempi da 10 minuti, semifinali da 2 tempi da 15, la finale da 4 tempi da 10. In caso di pareggio: un tempo supplementare da 5 minuti (in finale due tempi da 5), poi 5 rigori per squadra.'),
+    h('p',null,'16 squadre a eliminazione diretta, dal 2 al 5 febbraio. Ottavi e quarti da 2 tempi da 12 minuti, semifinali da 3 tempi da 10, finale da 4 tempi da 10; la finale 3°/4° posto da 2 tempi da 10. In caso di pareggio: un tempo supplementare da 5 minuti (in finale due tempi da 5), poi 5 rigori per squadra.'),
     h('p',{style:'margin:8px 0 0;color:var(--mu);font-weight:700'},'Gli accoppiamenti saranno definiti al termine della fase a gironi e del mini-girone.')));
   if(ui.admin)root.append(h('button',{class:'btn sec',style:'width:100%;margin-bottom:10px',onclick:function(){ui.bkEmpty=false;render();window.scrollTo(0,0);}},'‹ Torna alla simulazione'));
   root.append(bracketView(rounds,{id:'p3-0',a:null,b:null}));

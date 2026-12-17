@@ -62,6 +62,7 @@ Marco preferisce l'Admin dell'app su Claude.
 - Niente file zip: file singoli.
 - Fair play: si decide dai cartellini gialli e rossi della sola fase finale.
 - Fasi (date cambiate da Marco il 16/12/2026): gironi dal 2 novembre al 29 gennaio; mini-girone a 5 lunedì 1 febbraio, orario da definire (10 partite da 6 minuti, passano 2), con gli eventuali spareggi la mattina prima; fase finale a 16 squadre dal 2 al 5 febbraio.
+- Durate (cambiate da Marco il 17/12/2026): gironi e finale 3°/4° posto 2 tempi da 10; ottavi e quarti 2 tempi da 12; semifinali 3 tempi da 10; finale 4 tempi da 10.
 - Gironi da 7 squadre: la sesta partita di una squadra vale solo per l'avversaria (campo `x`).
 - Pari punti nello stesso girone (deciso da Marco il 14/12/2026): tra prima e seconda decide lo scontro diretto, poi la differenza reti (mai spareggio). Tra seconda e terza (nella 3ª, girone unico, anche tra terza e quarta) decide lo scontro diretto; se non si sono mai affrontate, o lo scontro diretto è finito pari, spareggio. Seconde di gironi diversi a pari punti: spareggio. Al mini-girone va sempre la peggiore seconda (niente ripescaggio delle terze). Caso raro da guardare a mano a fine gironi: tre o più squadre a pari punti in testa, quando prima e seconda non si sono mai affrontate (l'app usa la classifica avulsa, Marco vuole la differenza reti).
 - 4ªI: mai il mercoledì dalle 10:50 alle 11:50. Ogni uscita dalla classe dura 40 minuti, autorizzati dalla Dirigente.
