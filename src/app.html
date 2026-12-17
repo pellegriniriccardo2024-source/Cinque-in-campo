@@ -53,7 +53,8 @@ nav.bar .ndot{position:absolute;top:5px;left:calc(50% + 8px);width:10px;height:1
 .novban .nvs{display:block;margin-top:3px;font-size:13.5px;font-weight:800}
 .box.nov{box-shadow:0 0 0 2px #ff2d2d,0 6px 18px rgba(255,45,45,.25)}
 .pl.gkx{opacity:.6}
-.gkin,.gkv{display:block;margin-bottom:8px}.gkin span,.gkv span{display:block;font-size:13px;font-weight:700;margin-bottom:3px}
+.gkin,.gkv{display:block;margin-bottom:8px}.gkin>span,.gkv>span{display:block;font-size:13px;font-weight:700;margin-bottom:3px}
+.gkm{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12.5px;font-weight:600}.gkm input{width:20px;height:20px;flex:none}
 .tav{margin:9px 0 0;font-size:15px;font-weight:800;color:var(--warn);text-align:center;letter-spacing:.2px}
 .empty{color:var(--mu);text-align:center;padding:28px 10px}
 .foot{color:var(--mu);font-size:12px;text-align:center;margin:20px 0 0}
@@ -863,41 +864,52 @@ function hasDot(t){if(ui.admin||DOT_TABS.indexOf(t)<0)return false;var v=seenGet
 function novOn(){var n=S.nov;return !!(n&&n.k&&!ui.admin&&seenGet().nov!==n.k);}
 function regNovita(){return novOn()&&(S.nov.go||'regole')==='regole';}
 
-/* ---------- miglior portiere: media voto nella fase finale, minimo 2 partite (deciso da Marco il 17/12/2026) ---------- */
+/* ---------- miglior portiere: media voto nella fase finale, minimo 2 partite (deciso da Marco il 17/12/2026) ----------
+   fino a 2 portieri per squadra (S.gkp[k] = [primo, secondo]); voti in S.br.r[id].gk: a, a2, b, b2 (+ am, a2m, bm, b2m = malus −1
+   se il portiere è stato sostituito da un giocatore, non per infortunio o malessere) */
 var GK_MIN=2;
 function gkFrom(){return (S.br&&S.br.d&&S.br.d.r16)||'2027-02-02';}
 function gkOpen(){return ui.admin||today()>=gkFrom();}
 function gkVal(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));if(!isFinite(n))return null;n=Math.round(n*2)/2;return Math.max(0,Math.min(10,n));}
 function fmtV(v){return String(Math.round(v*100)/100).replace('.',',');}
-function gkName(t){var n=(S.gkp||{})[t.k];return n&&!anonOn()?n+' ('+tlab(t)+')':tlab(t);}
+function gkNames(k){var v=(S.gkp||{})[k];if(!v)return [];return (typeof v==='string'?[v]:v).filter(Boolean);}
+function gkVote(r,side,i){
+  var g=r&&r.gk,key=side+(i?'2':'');if(!g)return null;
+  var v=gkVal(g[key]);if(v==null)return null;
+  var m=g[key+'m']?1:0;return {v:Math.max(0,v-m),m:m};
+}
+function gkLab(t,i){var n=gkNames(t.k)[i];return n&&!anonOn()?n+' ('+tlab(t)+')':tlab(t)+(i?' · 2º portiere':'');}
+function gkName(t){return gkLab(t,0);}
 function gkRows(){
-  var T=brTeams(qualif()),pairs=brPairs(T),R={},gp=S.gkp||{};
-  function row(t){return R[t.k]||(R[t.k]={k:t.k,t:t,n:gp[t.k]||'',v:[]});}
-  T.forEach(row);
+  var T=brTeams(qualif()),pairs=brPairs(T),R={};
+  function row(t,i){var key=t.k+'#'+i;return R[key]||(R[key]={key:key,k:t.k,i:i,t:t,n:gkNames(t.k)[i]||'',v:[],m:0});}
+  T.forEach(function(t){row(t,0);if(gkNames(t.k)[1])row(t,1);});
   if(pairs&&!brSim()){
     var rounds=brRounds(pairs),all=[];
     rounds.forEach(function(rd){rd.forEach(function(m){all.push(m);});});
     all.push({id:'p3-0',a:brLoser(rounds[2][0]),b:brLoser(rounds[2][1])});
     all.forEach(function(m){
       var r=m.a&&m.b&&S.br.r[m.id];if(!r||!r.gk)return;
-      [['a',m.a],['b',m.b]].forEach(function(p){var v=gkVal(r.gk[p[0]]);if(v!=null)row(p[1]).v.push(v);});
+      [['a',m.a],['b',m.b]].forEach(function(p){[0,1].forEach(function(i){var q=gkVote(r,p[0],i);if(q){var o=row(p[1],i);o.v.push(q.v);o.m+=q.m;}});});
     });
   }
   var rows=Object.keys(R).map(function(k){var o=R[k];o.c=o.v.length;o.avg=o.c?o.v.reduce(function(a,b){return a+b;},0)/o.c:0;o.best=o.c?Math.max.apply(null,o.v):0;o.ok=o.c>=GK_MIN;return o;});
-  rows.sort(function(a,b){return (b.ok-a.ok)||(b.avg-a.avg)||(b.c-a.c)||(b.best-a.best)||a.k.localeCompare(b.k,'it',{numeric:true});});
+  rows.sort(function(a,b){return (b.ok-a.ok)||(b.avg-a.avg)||(b.c-a.c)||(b.best-a.best)||a.key.localeCompare(b.key,'it',{numeric:true});});
   return rows;
 }
 function gkAdmin(){
   var T=brTeams(qualif()).slice().sort(function(a,b){return a.g-b.g||a.x.localeCompare(b.x,'it',{numeric:true});}),inp={};
   var box=h('div',{class:'box'},h('h3',null,'Admin · portieri della fase finale'),
-    h('p',{class:'sum'},'Scrivi il portiere di ogni squadra. I voti si danno nel Tabellone, partita per partita, da 0 a 10 (anche 6,5).'+((brSim()||!S.br.p)?' Le squadre sono ancora provvisorie: il nome resta legato alla classe.':'')));
+    h('p',{class:'sum'},'Scrivi il portiere di ogni squadra e, solo se si alternano, anche il secondo. I voti si danno nel Tabellone, partita per partita, da 0 a 10 (anche 6,5).'+((brSim()||!S.br.p)?' Le squadre sono ancora provvisorie: i nomi restano legati alla classe.':'')));
   T.forEach(function(t){
-    inp[t.k]=h('input',{type:'text',value:(S.gkp||{})[t.k]||'',placeholder:'Cognome del portiere',autocomplete:'off','aria-label':'Portiere della '+tlab(t)});
-    box.append(h('label',{class:'fl gkin'},h('span',null,tlab(t)+(t.sim?' · ipotesi':'')),inp[t.k]));
+    var ns=gkNames(t.k);
+    inp[t.k]=[h('input',{type:'text',value:ns[0]||'',placeholder:'Cognome del portiere',autocomplete:'off','aria-label':'Portiere della '+tlab(t)}),
+              h('input',{type:'text',value:ns[1]||'',placeholder:'2º portiere, solo se c’è',autocomplete:'off','aria-label':'Secondo portiere della '+tlab(t)})];
+    box.append(h('div',{class:'fl gkin'},h('span',null,tlab(t)+(t.sim?' · ipotesi':'')),h('div',{class:'g2'},inp[t.k][0],inp[t.k][1])));
   });
   box.append(h('button',{class:'btn sec',style:'width:100%;margin-top:6px',onclick:function(){
     S.gkp=S.gkp||{};
-    Object.keys(inp).forEach(function(k){var v=inp[k].value.trim();if(v)S.gkp[k]=v;else delete S.gkp[k];});
+    Object.keys(inp).forEach(function(k){var v=inp[k].map(function(x){return x.value.trim();}).filter(Boolean);if(v.length)S.gkp[k]=v;else delete S.gkp[k];});
     ui.dirty=true;render();
   }},'Salva portieri'));
   return box;
@@ -921,12 +933,12 @@ function viewPortiere(){
   root.append(h('div',{class:'board'},rows.map(function(r,i){
     var key=r.ok?[r.avg,r.c,r.best].join('|'):null;
     if(r.ok&&key!==prev){rank=i+1;prev=key;}
-    var det=(r.c?r.c+(r.c===1?' partita':' partite')+' · voti '+r.v.map(fmtV).join(' · '):'nessun voto ancora')+(r.c===1?' · ne serve un’altra per il premio':'');
+    var det=(r.c?r.c+(r.c===1?' partita':' partite')+' · voti '+r.v.map(fmtV).join(' · '):'nessun voto ancora')+(r.m?' · '+r.m+' malus':'')+(r.c===1?' · ne serve un’altra per il premio':'');
     return h('div',{class:'pl'+(r.ok?'':' gkx')},h('span',{class:'r'+(r.ok&&rank<=3?' top3':'')},r.ok?rank:'–'),avatar(r.t.g,r.t.x,36),
-      h('span',{class:'nm'},an||!r.n?tlab(r.t):r.n,h('small',null,(an||!r.n?'':tlab(r.t)+' · ')+det)),
+      h('span',{class:'nm'},an||!r.n?tlab(r.t)+(r.i?' · 2º portiere':''):r.n,h('small',null,(an||!r.n?'':tlab(r.t)+' · ')+det)),
       h('span',{class:'k','aria-label':r.c?'media '+fmtV(r.avg):'nessun voto'},r.c?fmtV(r.avg):'—'));
   })));
-  root.append(h('p',{class:'sum',style:'margin:8px 4px'},'Ordine: media voto, poi più partite giocate, poi il voto singolo più alto. Con una sola partita non si è ancora in corsa per il premio.'));
+  root.append(h('p',{class:'sum',style:'margin:8px 4px'},'Ordine: media voto, poi più partite giocate, poi il voto singolo più alto. Con una sola partita non si è ancora in corsa per il premio. Il malus è −1 sul voto della partita in cui il portiere è stato sostituito da un giocatore.'));
   root.append(backHome(true));
   return root;
 }
@@ -1501,9 +1513,11 @@ function viewRegole(){
   root.append(h('div',{class:'box nov'},h('div',{class:'novh'},h('h3',null,'🧤 Miglior portiere'),h('span',{class:'newtag'},'Novità')),
     h('ul',{class:'rules'},
       h('li',null,'Il premio si decide nella ',h('b',null,'fase finale a 16 squadre'),', dal 2 febbraio.'),
-      h('li',null,'Ogni squadra comunica il nome del suo portiere.'),
+      h('li',null,'Ogni squadra comunica il nome del suo portiere. Se il portiere viene sostituito da un altro portiere, la squadra deve comunicare ',h('b',null,'due nomi'),'.'),
       h('li',null,'In ogni partita del tabellone gli organizzatori danno al portiere un ',h('b',null,'voto da 0 a 10'),'. Valgono anche i mezzi punti, per esempio 6,5.'),
-      h('li',null,'Vince il portiere con la ',h('b',null,'media voto più alta'),', a patto di aver giocato ',h('b',null,'almeno 2 partite'),': la sua squadra deve arrivare almeno ai quarti di finale.'),
+      h('li',null,'Se nella stessa partita giocano tutti e due i portieri, ognuno prende il suo voto. Ogni portiere ha i suoi voti e la sua media.'),
+      h('li',null,'Il portiere si può sostituire anche con un giocatore di movimento, ma in quel caso il portiere sostituito prende un ',h('b',null,'malus di 1 punto'),' sul voto di quella partita. Il malus non c’è se la sostituzione è per infortunio o malessere: lo decidono gli organizzatori.'),
+      h('li',null,'Vince il portiere con la ',h('b',null,'media voto più alta'),', a patto di aver giocato ',h('b',null,'almeno 2 partite'),'. Quindi la sua squadra deve arrivare almeno ai quarti di finale.'),
       h('li',null,'A pari media vince chi ha giocato più partite. Se c’è ancora parità, vince chi ha preso il voto più alto in una singola partita.'),
       h('li',null,'Voti e classifica sono nella scheda ',h('b',null,'Portiere'),', nella barra in basso.'))));
   var rules=h('div',{class:'box'},h('h3',null,'Come si gioca'),
@@ -1795,11 +1809,16 @@ function brCard(m){
       h('span',{class:'ct'},tlab(m.a)),ci('ay','🟨'),ci('ar','🟥'),
       h('span',{class:'ct'},tlab(m.b)),ci('by','🟨'),ci('br','🟥'))));
     var gv=r.gk||{};
-    function gi(side,t){return h('label',{class:'fl gkv'},h('span',null,'🧤 Voto portiere '+tlab(t)),h('input',{type:'text',inputmode:'decimal',autocomplete:'off',placeholder:'da 0 a 10, es. 6,5',value:gv[side]!=null?fmtV(gv[side]):'','aria-label':'Voto del portiere della '+tlab(t),onchange:function(e){
-      var x=S.br.r[m.id]||(S.br.r[m.id]={}),v=gkVal(e.target.value);x.gk=x.gk||{};
-      if(v==null){delete x.gk[side];e.target.value='';}else{x.gk[side]=v;e.target.value=fmtV(v);}
-      if(!Object.keys(x.gk).length)delete x.gk;ui.dirty=true;updateBar();}}));}
-    el.append(h('div',{class:'bs'},h('div',{class:'g2'},gi('a',m.a),gi('b',m.b))));
+    function gkSet(key,val){var x=S.br.r[m.id]||(S.br.r[m.id]={});x.gk=x.gk||{};if(val==null)delete x.gk[key];else x.gk[key]=val;if(!Object.keys(x.gk).length)delete x.gk;ui.dirty=true;updateBar();}
+    function gi(side,t,i){
+      var key=side+(i?'2':''),nm=gkNames(t.k)[i]||(i?'2º portiere':'Portiere');
+      return h('div',{class:'gkv'},h('span',null,'🧤 '+nm+' · '+tlab(t)),
+        h('input',{type:'text',inputmode:'decimal',autocomplete:'off',placeholder:'voto da 0 a 10, es. 6,5',value:gv[key]!=null?fmtV(gv[key]):'','aria-label':'Voto di '+nm+' della '+tlab(t),onchange:function(e){
+          var v=gkVal(e.target.value);e.target.value=v==null?'':fmtV(v);gkSet(key,v);}}),
+        h('label',{class:'gkm'},h('input',{type:'checkbox',checked:!!gv[key+'m'],onchange:function(e){gkSet(key+'m',e.target.checked?1:null);}}),h('span',null,'Sostituito da un giocatore: −1')));
+    }
+    function gcol(side,t){return h('div',null,gi(side,t,0),gkNames(t.k)[1]?gi(side,t,1):null);}
+    el.append(h('div',{class:'bs'},h('div',{class:'g2'},gcol('a',m.a),gcol('b',m.b))));
     var xs=(r.goals&&r.goals.length)||(r.mvp&&r.mvp.n);
     el.append(h('div',{class:'bs'},h('button',{class:'btn sec',style:'width:100%',onclick:function(){openBrEditor(m);}},xs?'Marcatori e MVP ✓ ›':'Marcatori e MVP ›')));
   }else{
@@ -1807,8 +1826,9 @@ function brCard(m){
     if(r.a&&r.goals&&r.goals.length&&!anonOn())el.append(goalsBox(r.goals,keyTk(r),'bsc'));
     if(r.a&&r.mvp&&r.mvp.n)el.append(mvpLine(r.mvp,keyTk(r),'bsc'));
     var c=r.c;
-    var gq=r.gk;
-    if(both&&gq&&(gq.a!=null||gq.b!=null))el.append(h('p',{class:'bsc'},'🧤 Voto portieri · '+[['a',m.a],['b',m.b]].filter(function(q){return gq[q[0]]!=null;}).map(function(q){return gkName(q[1])+' '+fmtV(gq[q[0]]);}).join(' · ')));
+    var gp=[];
+    if(both)[['a',m.a],['b',m.b]].forEach(function(p){[0,1].forEach(function(i){var q=gkVote(r,p[0],i);if(q)gp.push(gkLab(p[1],i)+' '+fmtV(q.v)+(q.m?' (malus −1)':''));});});
+    if(gp.length)el.append(h('p',{class:'bsc'},'🧤 Voto portieri · '+gp.join(' · ')));
     if(c&&both&&(c.ay||c.ar||c.by||c.br))el.append(h('p',{class:'bsc'},'Cartellini · '+tlab(m.a)+': 🟨'+(c.ay||0)+' 🟥'+(c.ar||0)+' · '+tlab(m.b)+': 🟨'+(c.by||0)+' 🟥'+(c.br||0)));
   }
   return el;
@@ -1848,7 +1868,7 @@ function premiBox(rounds,third){
   box.append(h('div',{class:'pr'},h('span',null,'⭐ MVP del torneo'),
     h('b',null,anonOn()?'Annunciato alla premiazione':mt.length?mt.slice(0,3).map(function(p){return p.n+' ('+cl(p.g,p.x)+')';}).join(' · ')+' · '+mt[0].k+' MVP'+(mt.length>3?' e altri':''):'Da assegnare')));
   var g0=gkRows().filter(function(r){return r.ok;})[0];
-  box.append(h('div',{class:'pr'},h('span',null,'🧤 Miglior portiere'),h('b',null,anonOn()?'Annunciato alla premiazione':g0?gkName(g0.t)+' · media '+fmtV(g0.avg)+' in '+g0.c+' partite':'Da assegnare')));
+  box.append(h('div',{class:'pr'},h('span',null,'🧤 Miglior portiere'),h('b',null,anonOn()?'Annunciato alla premiazione':g0?gkLab(g0.t,g0.i)+' · media '+fmtV(g0.avg)+' in '+g0.c+' partite':'Da assegnare')));
   var fp=rounds?fairPlay(rounds,third):null,fpTxt='Dalla fase finale a 16 squadre',any=false;
   if(fp){
     any=fp.some(function(r){return r.y||r.r||r.g;});
