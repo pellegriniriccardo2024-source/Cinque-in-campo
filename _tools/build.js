@@ -48,6 +48,7 @@ function anonymize(S) {
   for (const id of Object.keys((S.br && S.br.r) || {})) strip(S.br.r[id]);
   for (const k of ['g', 'm']) for (const e of (S.b && S.b[k]) || []) { if (e[0]) { take(e[0]); e[0] = '·'; } }
   if (S.br && S.br.gk && S.br.gk.n) { take(S.br.gk.n); S.br.gk.n = ''; }
+  for (const k of Object.keys(S.gkp || {})) { if (S.gkp[k]) { take(S.gkp[k]); S.gkp[k] = '·'; } }
   const list = [...names].filter((n) => n.length > 1).sort((a, b) => b.length - a.length);
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const fix = (txt) => {

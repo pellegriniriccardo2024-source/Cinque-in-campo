@@ -40,6 +40,13 @@ main.wrap{padding:12px 14px calc(120px + env(safe-area-inset-bottom))}
 .goals,.mvp,.note{margin:9px 0 0;font-size:14px;color:var(--mu)}
 .mvp{color:var(--gold);font-weight:700}
 .note{font-style:italic}
+nav.bar button{position:relative}
+nav.bar .ndot{position:absolute;top:5px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 2px #0b1220;animation:cicPulse 1.6s ease-out infinite;pointer-events:none}
+.newtag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;font:800 12px/1.5 var(--cond,inherit);letter-spacing:.6px;text-transform:uppercase;vertical-align:middle;background:#ff2d2d;color:#fff;animation:cicTag 1s linear infinite}
+.novh{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:6px}.novh h3{margin:0}
+.box.nov{box-shadow:0 0 0 2px #ff2d2d,0 6px 18px rgba(255,45,45,.25)}
+.pl.gkx{opacity:.6}
+.gkin,.gkv{display:block;margin-bottom:8px}.gkin span,.gkv span{display:block;font-size:13px;font-weight:700;margin-bottom:3px}
 .tav{margin:9px 0 0;font-size:15px;font-weight:800;color:var(--warn);text-align:center;letter-spacing:.2px}
 .empty{color:var(--mu);text-align:center;padding:28px 10px}
 .foot{color:var(--mu);font-size:12px;text-align:center;margin:20px 0 0}
@@ -525,6 +532,7 @@ function normState(){
   if(!S.tv)S.tv=[];
   if(!S.br.av)S.br.av=[['1|A','1|C4']];
   if(!S.br.gk)S.br.gk={n:'',c:''};
+  if(!S.gkp)S.gkp={};
   if(!S.br.fp)S.br.fp={y:1,r:3};
 }
 normState();
@@ -546,13 +554,14 @@ function gColor(g,c){var i=gIdx(g,c);return i<0?null:GCOL[g][i];}
 function gName(g,i){return GROUPS[g].length>1?'Girone '+(i+1):'Girone unico';}
 var WD=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 var MON=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
-var TABS=[['partite','Partite'],['classifiche','Classifiche'],['marcatori','Marcatori'],['mvp','MVP'],['admin','Admin']];
+var TABS=[['partite','Partite'],['classifiche','Classifiche'],['marcatori','Marcatori'],['mvp','MVP'],['portiere','Portiere'],['admin','Admin']];
 if(MODE==='public')TABS=TABS.filter(function(t){return t[0]!=='admin';});
 var ICON={
  partite:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
  classifiche:'<path d="M4 7h16M4 12h11M4 17h7"/>',
  marcatori:'<circle cx="12" cy="12" r="9"/><path d="M12 8.2l3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5.2M15.4 10.7L20 9.2M14.1 14.7l2.8 3.8M9.9 14.7l-2.8 3.8M8.6 10.7L4 9.2"/>',
  mvp:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+ portiere:'<path d="M8 21v-6.6L5.3 11a1.6 1.6 0 012.5-2L9 10.4V5.2a1.5 1.5 0 013 0V10m0-.6V4a1.5 1.5 0 013 0v6m0-.2V6.2a1.5 1.5 0 013 0V14c0 4-2.6 7-6.4 7H8z"/><path d="M8 17.5h8.8"/>',
  admin:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>'
 };
 
@@ -815,6 +824,102 @@ function viewBoard(kind,key,emptyMsg,unit){
 function viewMarcatori(){return viewBoard('g','sg','Nessun marcatore: i gol compaiono quando vengono inseriti i risultati.','gol');}
 function viewMvp(){return viewBoard('m','vg','Nessun MVP assegnato ancora.','MVP');}
 
+/* ---------- pallini rossi delle novità sui tasti in basso (chiesti da Marco il 17/12/2026) ----------
+   ogni telefono ricorda cosa ha già visto; il pallino compare solo sui tasti cambiati e sparisce aprendoli */
+var DOT_TABS=['partite','classifiche','marcatori','mvp','portiere'],NOV_REG='gk1',dotSeen=null;
+function hsh(t){var x=5381,i;for(i=0;i<t.length;i++)x=((x<<5)+x+t.charCodeAt(i))|0;return (x>>>0).toString(36);}
+function tabSig(t){
+  var J=JSON.stringify;
+  if(t==='partite')return hsh(J([S.m.map(function(m){return [m.id,m.d,mtime(m),played(m)?[m.r.sa,m.r.sb,m.tav||0]:0];}),(S.mini&&S.mini.res)||[],(S.br&&S.br.r)||{}]));
+  if(t==='classifiche')return hsh(J(S.m.filter(played).map(function(m){return [m.id,m.r.sa,m.r.sb,m.c,m.x||0,m.tav||0];})));
+  if(t==='marcatori'||t==='mvp')return hsh(J(players(t==='mvp'?'m':'g').map(function(p){return [p.n,p.g,p.x,p.k];})));
+  if(t==='portiere')return gkOpen()?hsh(J(gkRows().map(function(r){return [r.k,r.n,r.v];}))):'-';
+  return '';
+}
+function seenSave(){try{localStorage.setItem('cic-visti',JSON.stringify(dotSeen));}catch(e){}}
+function seenGet(){
+  if(dotSeen)return dotSeen;
+  try{dotSeen=JSON.parse(localStorage.getItem('cic-visti')||'null');}catch(e){dotSeen=null;}
+  if(!dotSeen||typeof dotSeen!=='object'){dotSeen={};DOT_TABS.forEach(function(t){dotSeen[t]=tabSig(t);});seenSave();}
+  return dotSeen;
+}
+function markSeen(t){
+  if(ui.admin)return;
+  var v=seenGet(),k=t==='regole'?NOV_REG:DOT_TABS.indexOf(t)>=0?tabSig(t):null;
+  if(k==null)return;
+  if(v[t]!==k){v[t]=k;seenSave();}
+}
+function hasDot(t){if(ui.admin||DOT_TABS.indexOf(t)<0)return false;var v=seenGet();return v[t]!==undefined&&v[t]!==tabSig(t);}
+function regNovita(){return !ui.admin&&seenGet().regole!==NOV_REG;}
+
+/* ---------- miglior portiere: media voto nella fase finale, minimo 2 partite (deciso da Marco il 17/12/2026) ---------- */
+var GK_MIN=2;
+function gkFrom(){return (S.br&&S.br.d&&S.br.d.r16)||'2027-02-02';}
+function gkOpen(){return ui.admin||today()>=gkFrom();}
+function gkVal(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));if(!isFinite(n))return null;n=Math.round(n*2)/2;return Math.max(0,Math.min(10,n));}
+function fmtV(v){return String(Math.round(v*100)/100).replace('.',',');}
+function gkName(t){var n=(S.gkp||{})[t.k];return n&&!anonOn()?n+' ('+tlab(t)+')':tlab(t);}
+function gkRows(){
+  var T=brTeams(qualif()),pairs=brPairs(T),R={},gp=S.gkp||{};
+  function row(t){return R[t.k]||(R[t.k]={k:t.k,t:t,n:gp[t.k]||'',v:[]});}
+  T.forEach(row);
+  if(pairs&&!brSim()){
+    var rounds=brRounds(pairs),all=[];
+    rounds.forEach(function(rd){rd.forEach(function(m){all.push(m);});});
+    all.push({id:'p3-0',a:brLoser(rounds[2][0]),b:brLoser(rounds[2][1])});
+    all.forEach(function(m){
+      var r=m.a&&m.b&&S.br.r[m.id];if(!r||!r.gk)return;
+      [['a',m.a],['b',m.b]].forEach(function(p){var v=gkVal(r.gk[p[0]]);if(v!=null)row(p[1]).v.push(v);});
+    });
+  }
+  var rows=Object.keys(R).map(function(k){var o=R[k];o.c=o.v.length;o.avg=o.c?o.v.reduce(function(a,b){return a+b;},0)/o.c:0;o.best=o.c?Math.max.apply(null,o.v):0;o.ok=o.c>=GK_MIN;return o;});
+  rows.sort(function(a,b){return (b.ok-a.ok)||(b.avg-a.avg)||(b.c-a.c)||(b.best-a.best)||a.k.localeCompare(b.k,'it',{numeric:true});});
+  return rows;
+}
+function gkAdmin(){
+  var T=brTeams(qualif()).slice().sort(function(a,b){return a.g-b.g||a.x.localeCompare(b.x,'it',{numeric:true});}),inp={};
+  var box=h('div',{class:'box'},h('h3',null,'Admin · portieri della fase finale'),
+    h('p',{class:'sum'},'Scrivi il portiere di ogni squadra. I voti si danno nel Tabellone, partita per partita, da 0 a 10 (anche 6,5).'+((brSim()||!S.br.p)?' Le squadre sono ancora provvisorie: il nome resta legato alla classe.':'')));
+  T.forEach(function(t){
+    inp[t.k]=h('input',{type:'text',value:(S.gkp||{})[t.k]||'',placeholder:'Cognome del portiere',autocomplete:'off','aria-label':'Portiere della '+tlab(t)});
+    box.append(h('label',{class:'fl gkin'},h('span',null,tlab(t)+(t.sim?' · ipotesi':'')),inp[t.k]));
+  });
+  box.append(h('button',{class:'btn sec',style:'width:100%;margin-top:6px',onclick:function(){
+    S.gkp=S.gkp||{};
+    Object.keys(inp).forEach(function(k){var v=inp[k].value.trim();if(v)S.gkp[k]=v;else delete S.gkp[k];});
+    ui.dirty=true;render();
+  }},'Salva portieri'));
+  return box;
+}
+function viewPortiere(){
+  var root=h('div');
+  root.append(backHome());
+  root.append(h('div',{class:'box'},h('h3',null,'🧤 Miglior portiere'),
+    h('p',{style:'margin:0 0 6px'},'Nella fase finale a 16 squadre ogni portiere prende un voto da 0 a 10 in ogni partita, anche con i mezzi punti. Vince la media voto più alta con almeno '+GK_MIN+' partite giocate.'),
+    h('button',{class:'link',onclick:function(){go('regole');}},'Leggi la regola completa ›')));
+  if(!gkOpen()){
+    root.append(h('p',{class:'empty'},'La classifica dei portieri parte con la fase finale, '+dlabel(gkFrom())+'.'));
+    root.append(backHome(true));
+    return root;
+  }
+  if(ui.admin)root.append(gkAdmin());
+  var rows=gkRows().filter(function(r){return r.c||r.n;}),an=anonOn();
+  if(!rows.length){root.append(h('p',{class:'empty'},'Ancora nessun portiere: i nomi arrivano con le 16 squadre della fase finale.'));root.append(backHome(true));return root;}
+  if(an)root.append(h('p',{class:'sum',style:'margin:0 4px 8px'},'I nomi dei giocatori non sono pubblicati: qui trovi i voti dei portieri di ogni classe.'));
+  var rank=0,prev=null;
+  root.append(h('div',{class:'board'},rows.map(function(r,i){
+    var key=r.ok?[r.avg,r.c,r.best].join('|'):null;
+    if(r.ok&&key!==prev){rank=i+1;prev=key;}
+    var det=(r.c?r.c+(r.c===1?' partita':' partite')+' · voti '+r.v.map(fmtV).join(' · '):'nessun voto ancora')+(r.c===1?' · ne serve un’altra per il premio':'');
+    return h('div',{class:'pl'+(r.ok?'':' gkx')},h('span',{class:'r'+(r.ok&&rank<=3?' top3':'')},r.ok?rank:'–'),avatar(r.t.g,r.t.x,36),
+      h('span',{class:'nm'},an||!r.n?tlab(r.t):r.n,h('small',null,(an||!r.n?'':tlab(r.t)+' · ')+det)),
+      h('span',{class:'k','aria-label':r.c?'media '+fmtV(r.avg):'nessun voto'},r.c?fmtV(r.avg):'—'));
+  })));
+  root.append(h('p',{class:'sum',style:'margin:8px 4px'},'Ordine: media voto, poi più partite giocate, poi il voto singolo più alto. Con una sola partita non si è ancora in corsa per il premio.'));
+  root.append(backHome(true));
+  return root;
+}
+
 
 /* ---------- home ---------- */
 var BALL='<svg class="ball" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M50 32l17 12.4-6.5 20H39.5l-6.5-20z"/><path d="M50 32V4M67 44.4l27-8.8M60.5 64.4l16.5 23M39.5 64.4L23 87.4M33 44.4L6 35.6"/></svg>';
@@ -948,7 +1053,7 @@ function viewHome(){
   if(S.wk&&S.wk.items&&S.wk.items.length)root.append(h('section',{class:'box wkb'},h('h2',null,'La settimana in campo'),S.wk.t?h('p',{class:'wkd'},S.wk.t):null,
     S.wk.items.map(function(it){return h('div',{class:'wki'},h('span',{class:'wkic','aria-hidden':'true'},it.i||'•'),h('div',null,h('b',null,it.k),h('span',null,it.v)));})));
   root.append(h('button',{class:'rgbox',onclick:function(){go('regole');}},
-    h('span',{class:'rgi'},'📋'),h('span',{class:'rgt'},h('b',null,'Regolamento'),h('small',null,'Come si gioca, qualificazioni e premi')),h('span',{class:'rga'},'›')));
+    h('span',{class:'rgi'},'📋'),h('span',{class:'rgt'},h('b',null,'Regolamento',regNovita()?h('span',{class:'newtag'},'Novità'):null),h('small',null,regNovita()?'Novità: come si sceglie il miglior portiere':'Come si gioca, qualificazioni e premi')),h('span',{class:'rga'},'›')));
 
   root.append(h('button',{class:'rgbox',onclick:function(){go('settimana');}},
     h('span',{class:'rgi'},'🗓️'),h('span',{class:'rgt'},h('b',null,'Calendario settimanale'),h('small',null,'Tutta la settimana su un solo foglio A4')),h('span',{class:'rga'},'›')));
@@ -1380,6 +1485,14 @@ function viewRegole(){
   root.append(backHome());
   root.append(h('div',{class:'box'},h('h3',{style:'font-size:26px;margin:0 0 4px'},'Regolamento'),
     h('p',{style:'margin:0'},'5 in Campo 2026/27 · Liceo tecnologico Galileo Galilei')));
+  root.append(h('div',{class:'box nov'},h('div',{class:'novh'},h('h3',null,'🧤 Miglior portiere'),h('span',{class:'newtag'},'Novità')),
+    h('ul',{class:'rules'},
+      h('li',null,'Il premio si decide nella ',h('b',null,'fase finale a 16 squadre'),', dal 2 febbraio.'),
+      h('li',null,'Ogni squadra comunica il nome del suo portiere.'),
+      h('li',null,'In ogni partita del tabellone gli organizzatori danno al portiere un ',h('b',null,'voto da 0 a 10'),'. Valgono anche i mezzi punti, per esempio 6,5.'),
+      h('li',null,'Vince il portiere con la ',h('b',null,'media voto più alta'),', a patto di aver giocato ',h('b',null,'almeno 2 partite'),': la sua squadra deve arrivare almeno ai quarti di finale.'),
+      h('li',null,'A pari media vince chi ha giocato più partite. Se c’è ancora parità, vince chi ha preso il voto più alto in una singola partita.'),
+      h('li',null,'Voti e classifica sono nella scheda ',h('b',null,'Portiere'),', nella barra in basso.'))));
   var rules=h('div',{class:'box'},h('h3',null,'Come si gioca'),
     h('ul',{class:'rules'},
       h('li',null,h('b',null,'Fase a gironi: '),'dal 2 novembre al 29 gennaio. Ogni anno ha uno o due gironi, ognuno con il suo colore.'),
@@ -1668,6 +1781,12 @@ function brCard(m){
     el.append(h('div',{class:'bs'},h('div',{class:'cards4'},
       h('span',{class:'ct'},tlab(m.a)),ci('ay','🟨'),ci('ar','🟥'),
       h('span',{class:'ct'},tlab(m.b)),ci('by','🟨'),ci('br','🟥'))));
+    var gv=r.gk||{};
+    function gi(side,t){return h('label',{class:'fl gkv'},h('span',null,'🧤 Voto portiere '+tlab(t)),h('input',{type:'text',inputmode:'decimal',autocomplete:'off',placeholder:'da 0 a 10, es. 6,5',value:gv[side]!=null?fmtV(gv[side]):'','aria-label':'Voto del portiere della '+tlab(t),onchange:function(e){
+      var x=S.br.r[m.id]||(S.br.r[m.id]={}),v=gkVal(e.target.value);x.gk=x.gk||{};
+      if(v==null){delete x.gk[side];e.target.value='';}else{x.gk[side]=v;e.target.value=fmtV(v);}
+      if(!Object.keys(x.gk).length)delete x.gk;ui.dirty=true;updateBar();}}));}
+    el.append(h('div',{class:'bs'},h('div',{class:'g2'},gi('a',m.a),gi('b',m.b))));
     var xs=(r.goals&&r.goals.length)||(r.mvp&&r.mvp.n);
     el.append(h('div',{class:'bs'},h('button',{class:'btn sec',style:'width:100%',onclick:function(){openBrEditor(m);}},xs?'Marcatori e MVP ✓ ›':'Marcatori e MVP ›')));
   }else{
@@ -1675,6 +1794,8 @@ function brCard(m){
     if(r.a&&r.goals&&r.goals.length&&!anonOn())el.append(goalsBox(r.goals,keyTk(r),'bsc'));
     if(r.a&&r.mvp&&r.mvp.n)el.append(mvpLine(r.mvp,keyTk(r),'bsc'));
     var c=r.c;
+    var gq=r.gk;
+    if(both&&gq&&(gq.a!=null||gq.b!=null))el.append(h('p',{class:'bsc'},'🧤 Voto portieri · '+[['a',m.a],['b',m.b]].filter(function(q){return gq[q[0]]!=null;}).map(function(q){return gkName(q[1])+' '+fmtV(gq[q[0]]);}).join(' · ')));
     if(c&&both&&(c.ay||c.ar||c.by||c.br))el.append(h('p',{class:'bsc'},'Cartellini · '+tlab(m.a)+': 🟨'+(c.ay||0)+' 🟥'+(c.ar||0)+' · '+tlab(m.b)+': 🟨'+(c.by||0)+' 🟥'+(c.br||0)));
   }
   return el;
@@ -1713,8 +1834,8 @@ function premiBox(rounds,third){
   var mv=players('m'),mt=mv.length?mv.filter(function(p){return p.k===mv[0].k;}):[];
   box.append(h('div',{class:'pr'},h('span',null,'⭐ MVP del torneo'),
     h('b',null,anonOn()?'Annunciato alla premiazione':mt.length?mt.slice(0,3).map(function(p){return p.n+' ('+cl(p.g,p.x)+')';}).join(' · ')+' · '+mt[0].k+' MVP'+(mt.length>3?' e altri':''):'Da assegnare')));
-  var gk=S.br.gk;
-  box.append(h('div',{class:'pr'},h('span',null,'🧤 Miglior portiere'),h('b',null,anonOn()?'Annunciato alla premiazione':gk.n?gk.n+(gk.c?' ('+gk.c+')':''):'Da assegnare')));
+  var g0=gkRows().filter(function(r){return r.ok;})[0];
+  box.append(h('div',{class:'pr'},h('span',null,'🧤 Miglior portiere'),h('b',null,anonOn()?'Annunciato alla premiazione':g0?gkName(g0.t)+' · media '+fmtV(g0.avg)+' in '+g0.c+' partite':'Da assegnare')));
   var fp=rounds?fairPlay(rounds,third):null,fpTxt='Dalla fase finale a 16 squadre',any=false;
   if(fp){
     any=fp.some(function(r){return r.y||r.r||r.g;});
@@ -1735,13 +1856,11 @@ function premiBox(rounds,third){
   return box;
 }
 function premiAdmin(){
-  var n=h('input',{type:'text',placeholder:'Nome e cognome',value:S.br.gk.n||'','aria-label':'Miglior portiere'}),
-      c=h('input',{type:'text',placeholder:'Classe (es. 4ªV)',value:S.br.gk.c||'','aria-label':'Classe del portiere'}),
-      y=h('input',{type:'number',min:'0',inputmode:'numeric',value:S.br.fp.y}),r=h('input',{type:'number',min:'0',inputmode:'numeric',value:S.br.fp.r});
-  return h('div',{class:'box'},h('h3',null,'Premi: portiere e fair play'),
-    h('h4',null,'Miglior portiere'),h('div',{class:'g2'},n,c),
+  var y=h('input',{type:'number',min:'0',inputmode:'numeric',value:S.br.fp.y}),r=h('input',{type:'number',min:'0',inputmode:'numeric',value:S.br.fp.r});
+  return h('div',{class:'box'},h('h3',null,'Premi: fair play'),
+    h('p',{class:'sum'},'Il miglior portiere si calcola da solo con i voti: nomi e classifica nella scheda Portiere.'),
     h('h4',null,'Punti fair play per cartellino'),h('div',{class:'g2'},h('label',{class:'fl'},h('span',null,'Giallo'),y),h('label',{class:'fl'},h('span',null,'Rosso'),r)),
-    h('button',{class:'btn sec',style:'width:100%',onclick:function(){S.br.gk={n:n.value.trim(),c:c.value.trim()};S.br.fp={y:Math.max(0,parseInt(y.value,10)||0),r:Math.max(0,parseInt(r.value,10)||0)};ui.dirty=true;render();}},'Salva premi'));
+    h('button',{class:'btn sec',style:'width:100%',onclick:function(){S.br.fp={y:Math.max(0,parseInt(y.value,10)||0),r:Math.max(0,parseInt(r.value,10)||0)};ui.dirty=true;render();}},'Salva premi'));
 }
 
 function emptyRounds(){return [8,4,2,1].map(function(n,ri){var a=[];for(var i=0;i<n;i++)a.push({id:'r'+ri+'-'+i,a:null,b:null});return a;});}
@@ -2157,7 +2276,7 @@ function publishGh(){
 }
 
 /* ---------- guscio ---------- */
-var VIEWS={home:viewHome,regole:viewRegole,settimana:viewSettimana,mini:viewMini,team:viewTeam,squadre:viewSquadre,gironi:viewGironi,fase:viewFase,tabellone:viewTabellone,partite:viewPartite,classifiche:viewClassifiche,marcatori:viewMarcatori,mvp:viewMvp,admin:viewAdmin};
+var VIEWS={home:viewHome,regole:viewRegole,settimana:viewSettimana,mini:viewMini,team:viewTeam,squadre:viewSquadre,gironi:viewGironi,fase:viewFase,tabellone:viewTabellone,partite:viewPartite,classifiche:viewClassifiche,marcatori:viewMarcatori,mvp:viewMvp,portiere:viewPortiere,admin:viewAdmin};
 var app=document.getElementById('app');
 var adm=h('span',{class:'adm'},'ADMIN');
 var header=h('header',{class:'top'},h('div',{class:'wrap'},h('div',{class:'brand',role:'button',tabindex:'0','aria-label':'Schermata iniziale',onclick:function(){go('home');},onkeydown:function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go('home');}}},h('span',{class:'lg'},h('img',{src:LOGO,alt:''})),h('div',null,h('h1',null,'5 in Campo'),h('small',null,'Torneo scolastico 2026/27'))),adm));
@@ -2200,8 +2319,14 @@ function render(){
   if(ui.tab!=='classifiche')ui.fh=false;
   main.replaceChildren(VIEWS[ui.tab]());
   adm.style.display=ui.admin?'':'none';
+  markSeen(ui.tab);
   Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){
-    if(b.getAttribute('data-t')===ui.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    var t=b.getAttribute('data-t');
+    if(t===ui.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    var d=b.querySelector('.ndot'),on=hasDot(t);
+    if(on&&!d)b.append(h('i',{class:'ndot','aria-hidden':'true'}));
+    if(!on&&d)d.remove();
+    b.setAttribute('aria-label',b.textContent+(on?', ci sono novità':''));
   });
   updateBar();
   if(ui.tab==='partite')scrollToday();
