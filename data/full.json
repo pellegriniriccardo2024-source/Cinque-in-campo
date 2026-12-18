@@ -1,7 +1,7 @@
 {
 "nov":{"k":"gk2","t":"Novità nel regolamento","s":"Portiere: secondo portiere, sostituzioni e malus","go":"regole"},
-"rev":88,
-"upd":"2026-12-17T19:54:00.000Z",
+"rev":89,
+"upd":"2026-12-18T10:37:00.000Z",
 "salt":"55ab40e9d704d9b3",
 "h":"02339c4b9a82a2e044f9c1a1605e9441774946ee7d07f47fff2e0511adc75086",
 "m":[
@@ -85,7 +85,7 @@
 {"id":"m078","d":"2026-12-03","t":"12:30","f":"Grigio","g":"4","a":"M","b":"T","r":{"sa":5,"sb":0,"goals":[{"n":"Tibaldi","t":"a","g":3},{"n":"Caccavo","t":"a","g":1},{"n":"Bonadies","t":"a","g":1}],"mvp":{"n":"Tibaldi","t":"a"}},"c":1},
 {"id":"m079","d":"2027-01-29","t":"09:30","f":"Azzurro","g":"5","a":"B","b":"P","r":null,"c":1,"x":"b"},
 {"id":"m080","d":"2026-12-04","t":"10:30","f":"Azzurro","g":"5","a":"F","b":"V","r":{"sa":5,"sb":4,"goals":[{"n":"Fenderico","t":"a","g":2},{"n":"Simeoni","t":"a","g":1},{"n":"Rossetti","t":"a","g":1},{"n":"Marinelli","t":"a","g":1},{"n":"Vasi","t":"b","g":3},{"n":"Autogol","t":"b","g":1}],"mvp":{"n":"Fenderico","t":"a"}},"c":1},
-{"id":"m081","d":"2026-12-18","t":"11:00","f":"Viola","g":"5","a":"M","b":"N","r":null,"c":1},
+{"id":"m081","d":"2026-12-18","t":"11:00","f":"Viola","g":"5","a":"M","b":"N","r":{"sa":9,"sb":0,"goals":[{"n":"Lunati","t":"a","g":4},{"n":"Cavaliere","t":"a","g":4},{"n":"Gentilini","t":"a","g":1}],"mvp":{"n":"Cavaliere","t":"a"}},"c":1},
 {"id":"m082","d":"2026-12-17","t":"11:30","f":"Giallo","g":"2","a":"N","b":"D","r":{"sa":3,"sb":4,"goals":[{"n":"Fatini","t":"a","g":2},{"n":"Guardia","t":"a","g":1},{"n":"Sazad","t":"b","g":2},{"n":"Croce","t":"b","g":2}],"mvp":{"n":"Croce","t":"b"}},"c":1},
 {"id":"m083","d":"2026-12-04","t":"12:00","f":"Celeste","g":"2","a":"E","b":"P","r":{"sa":1,"sb":0,"goals":[{"n":"Leopardi","t":"a","g":1}],"mvp":{"n":"Leopardi","t":"a"}},"c":1},
 {"id":"m084","d":"2026-12-14","t":"09:30","f":"Viola","g":"5","a":"R","b":"E","r":{"sa":3,"sb":10,"goals":[{"n":"Cascioli","t":"a","g":1},{"n":"Sorrentino","t":"a","g":1},{"n":"Autogol","t":"a","g":1},{"n":"Porcelli","t":"b","g":6},{"n":"Ricci","t":"b","g":2},{"n":"Petrilli","t":"b","g":2}],"mvp":{"n":"Ricci","t":"b"}},"c":1},
