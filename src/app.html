@@ -181,6 +181,7 @@ nav.bar button[aria-current=page]{background:var(--pill);color:var(--ac)}
 .kover{outline:3px solid #f5b82e;outline-offset:-3px;background:#fff6dc}
 .kghost{position:fixed;z-index:60;pointer-events:none;background:var(--card);border-radius:12px;box-shadow:0 8px 24px rgba(20,33,58,.4);transform:scale(1.06);border:2px solid #f5b82e;touch-action:none}
 .kph>i{background:transparent!important;border:2px dashed var(--mu);box-sizing:border-box}
+.kq{font-family:var(--cond);font-size:15px;font-weight:700;color:var(--mu);margin-left:5px;letter-spacing:.2px}
 .tbd{font-size:13px!important;font-weight:700;color:var(--mu);line-height:1.15}
 .nx time.tbd{width:auto;min-width:84px;max-width:96px;white-space:normal;font-size:12px!important}
 .rgd summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:18px}
@@ -1732,12 +1733,23 @@ function setWin(m,side){
 
 /* ---------- tabellone grafico ---------- */
 var bkDragOn=false;
+/* solo Admin: accanto alla squadra (1) prima del girone, (2m) migliore seconda, (2) seconda; dopo il mini-girone (2) o (3) */
+var bkTags=null;
+function brTags(Q){
+  var m={};
+  Q.first.forEach(function(e){m[e.g+'|'+e.x]='1';});
+  Q.second.forEach(function(e){m[e.g+'|'+e.x]='2m';});
+  if(Q.sec3)m[Q.sec3.g+'|'+Q.sec3.x]='2';
+  Q.mini.forEach(function(e){m[e.g+'|'+e.x]=String(e.pos);});
+  return m;
+}
+function bkTag(t){var q=bkTags&&t&&!t.ph&&bkTags[t.k];return q?h('span',{class:'kq'},'('+q+')'):null;}
 function bkTeam(t,m,side){
   var r=S.br.r[m.id]||{};
   if(!t)return h('div',{class:'kt nd'},h('i',{style:'background:var(--ln)'}),h('span',{class:'kn'},'Da definire'));
   var win=r.w===side,lose=r.w&&!win;
   return h('div',{class:'kt'+(win?' w':'')+(lose?' l':'')+(t.ph?' kph':''),'data-k':(bkDragOn&&m.id.indexOf('r0-')===0)?t.k:null},h('i',{style:'background:'+tcol(t)}),
-    h('span',{class:'kn'},tlab(t)),win?h('b',{class:'kck'},'✓'):null);
+    h('span',{class:'kn'},tlab(t),bkTag(t)),win?h('b',{class:'kck'},'✓'):null);
 }
 function bkMatch(m){
   var r=S.br.r[m.id]||{};
@@ -1831,7 +1843,7 @@ function brCard(m){
   function row(t,side){
     if(!t)return h('div',{class:'bt nd'},h('i',{style:'background:var(--ln)'}),h('span',{class:'bn'},'Da definire'),h('span'));
     return h('div',{class:'bt'+(r.w===side?' w':'')+(t.ph?' kph':'')},h('i',{style:'background:'+tcol(t)}),
-      h('span',{class:'bn'},tlab(t),h('small',null,t.ph?'Dal mini-girone':gName(t.g,t.gi))),
+      h('span',{class:'bn'},tlab(t),bkTag(t),h('small',null,t.ph?'Dal mini-girone':gName(t.g,t.gi))),
       ui.admin&&both&&!brSim()?h('button',{class:'btn sec bp',onclick:function(){setWin(m,side);}},r.w===side?'Passa ✓':'Passa'):(r.w===side?h('span',{class:'bok'},'Passa'):h('span')));
   }
   var el=h('div',{class:'bm'},row(m.a,'a'),row(m.b,'b'));
@@ -1945,6 +1957,7 @@ function viewTabelloneVuoto(){
 function viewTabellone(){
   if(!brOpen()||(ui.admin&&ui.bkEmpty))return viewTabelloneVuoto();
   var Q=qualif(),T=brTeams(Q),root=h('div'),sim=brSim();
+  bkTags=ui.admin?brTags(Q):null;
   var pairs=brPairs(T),mine=!!(pairs&&sim&&ui.admin&&ui.simP);
   root.append(backHome());
   root.append(h('div',{class:'box'},h('h3',null,'Tabellone della fase finale'),
@@ -1967,6 +1980,12 @@ function viewTabellone(){
     var bv=bracketView(rounds,third);
     bkDragOn=false;
     root.append(bv);
+    if(bkTags){
+      var LEG={'1':'(1) prima del girone','2m':'(2m) migliore seconda','2':'(2) seconda','3':'(3) terza'},have={};
+      pairs.forEach(function(pr){pr.forEach(function(t){if(!t.ph&&bkTags[t.k])have[bkTags[t.k]]=1;});});
+      var leg=['1','2m','2','3'].filter(function(q){return have[q];}).map(function(q){return LEG[q];});
+      if(leg.length)root.append(h('p',{class:'khint',style:'color:var(--tx)'},'Tra parentesi: '+leg.join(' · ')+'.'));
+    }
     var keysOf=function(){return pairs.map(function(pr){return [pr[0].k,pr[1].k];});};
     if(ui.admin&&sim){
       /* prova a mano: resta solo su questo dispositivo, non tocca i dati e non si pubblica */
@@ -2003,6 +2022,7 @@ function viewTabellone(){
   root.append(premiBox(rs,th));
   if(ui.admin){root.append(brAdmin(Q,T,pairs));root.append(premiAdmin());}
   root.append(backHome(true));
+  bkTags=null;
   return root;
 }
 function brAdmin(Q,T,pairs){
