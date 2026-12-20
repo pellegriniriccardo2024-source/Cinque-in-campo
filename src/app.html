@@ -180,6 +180,7 @@ nav.bar button[aria-current=page]{background:var(--pill);color:var(--ac)}
 .kdsrc{opacity:.35}
 .kover{outline:3px solid #f5b82e;outline-offset:-3px;background:#fff6dc}
 .kghost{position:fixed;z-index:60;pointer-events:none;background:var(--card);border-radius:12px;box-shadow:0 8px 24px rgba(20,33,58,.4);transform:scale(1.06);border:2px solid #f5b82e;touch-action:none}
+.kph>i{background:transparent!important;border:2px dashed var(--mu);box-sizing:border-box}
 .tbd{font-size:13px!important;font-weight:700;color:var(--mu);line-height:1.15}
 .nx time.tbd{width:auto;min-width:84px;max-width:96px;white-space:normal;font-size:12px!important}
 .rgd summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:18px}
@@ -883,7 +884,7 @@ function gkName(t){return gkLab(t,0);}
 function gkRows(){
   var T=brTeams(qualif()),pairs=brPairs(T),R={};
   function row(t,i){var key=t.k+'#'+i;return R[key]||(R[key]={key:key,k:t.k,i:i,t:t,n:gkNames(t.k)[i]||'',v:[],m:0});}
-  T.forEach(function(t){row(t,0);if(gkNames(t.k)[1])row(t,1);});
+  T.forEach(function(t){if(t.ph)return;row(t,0);if(gkNames(t.k)[1])row(t,1);});
   if(pairs&&!brSim()){
     var rounds=brRounds(pairs),all=[];
     rounds.forEach(function(rd){rd.forEach(function(m){all.push(m);});});
@@ -898,14 +899,14 @@ function gkRows(){
   return rows;
 }
 function gkAdmin(){
-  var T=brTeams(qualif()).slice().sort(function(a,b){return a.g-b.g||a.x.localeCompare(b.x,'it',{numeric:true});}),inp={};
+  var T=brTeams(qualif()).filter(function(t){return !t.ph;}).sort(function(a,b){return a.g-b.g||a.x.localeCompare(b.x,'it',{numeric:true});}),inp={};
   var box=h('div',{class:'box'},h('h3',null,'Admin · portieri della fase finale'),
-    h('p',{class:'sum'},'Scrivi il portiere di ogni squadra e, solo se si alternano, anche il secondo. I voti si danno nel Tabellone, partita per partita, da 0 a 10 (anche 6,5).'+((brSim()||!S.br.p)?' Le squadre sono ancora provvisorie: i nomi restano legati alla classe.':'')));
+    h('p',{class:'sum'},'Scrivi il portiere di ogni squadra e, solo se si alternano, anche il secondo. I voti si danno nel Tabellone, partita per partita, da 0 a 10 (anche 6,5).'+((brSim()||!S.br.p)?' Le squadre sono ancora provvisorie: i nomi restano legati alla classe.':'')+(brSim()?' Le 2 del mini-girone (X e Y) si aggiungono quando sono note.':'')));
   T.forEach(function(t){
     var ns=gkNames(t.k);
     inp[t.k]=[h('input',{type:'text',value:ns[0]||'',placeholder:'Cognome del portiere',autocomplete:'off','aria-label':'Portiere della '+tlab(t)}),
               h('input',{type:'text',value:ns[1]||'',placeholder:'2º portiere, solo se c’è',autocomplete:'off','aria-label':'Secondo portiere della '+tlab(t)})];
-    box.append(h('div',{class:'fl gkin'},h('span',null,tlab(t)+(t.sim?' · ipotesi':'')),h('div',{class:'g2'},inp[t.k][0],inp[t.k][1])));
+    box.append(h('div',{class:'fl gkin'},h('span',null,tlab(t)),h('div',{class:'g2'},inp[t.k][0],inp[t.k][1])));
   });
   box.append(h('button',{class:'btn sec',style:'width:100%;margin-top:6px',onclick:function(){
     S.gkp=S.gkp||{};
@@ -1226,7 +1227,7 @@ function miniSchema(nameOf){
 }
 
 /* ---------- mini-girone: squadre, risultati, classifica ---------- */
-function kLab(k){var p=String(k||'').split('|');return cl(p[0],p[1]);}
+function kLab(k){var p=String(k||'').split('|');return p.length<2?p[0]:cl(p[0],p[1]);}
 function groupsDone(){return S.m.length>0&&S.m.every(played);}
 function miniDefinite(){return !!(S.mini.teams&&S.mini.teams.length===5)||groupsDone();}
 function miniTeams(){if(S.mini.teams&&S.mini.teams.length===5)return S.mini.teams.slice();return qualif().mini.map(function(e){return e.g+'|'+e.x;});}
@@ -1615,8 +1616,11 @@ function viewGironi(){
 var RND=[['r0','Ottavi di finale'],['r1','Quarti di finale'],['r2','Semifinali'],['r3','Finale']];
 var RDATE={r0:'r16',r1:'qf',r2:'sf',r3:'f'};
 function tinfo(k){var p=k.split('|');return {k:k,g:p[0],x:p[1],gi:gIdx(p[0],p[1])};}
-function tcol(t){var c=GCOL[t.g]&&GCOL[t.g][t.gi];return FIELD_COL[c]||'#999';}
-function tlab(t){return cl(t.g,t.x);}
+function tcol(t){if(t.ph)return 'transparent';var c=GCOL[t.g]&&GCOL[t.g][t.gi];return FIELD_COL[c]||'#999';}
+function tlab(t){return t.ph?t.x:cl(t.g,t.x);}
+/* X e Y: i 2 posti che arriveranno dal mini-girone, finché non si conoscono le squadre */
+var PH_KEYS=['X','Y'];
+function phTeam(k){return {k:k,g:'',x:k,gi:-1,t:'M',ph:true};}
 function brTeams(Q){
   var arr=[];
   function mk(e,ty){return {k:e.g+'|'+e.x,g:e.g,x:e.x,gi:e.gi,t:ty};}
@@ -1625,14 +1629,13 @@ function brTeams(Q){
   if(Q.sec3)arr.push(mk(Q.sec3,'S'));
   var real=brW();
   real.forEach(function(k){if(!arr.some(function(t){return t.k===k;})){var i=tinfo(k);i.t='M';arr.push(i);}});
-  if(real.length<2){
-    var cand=Q.mini.filter(function(e){return real.indexOf(e.g+'|'+e.x)<0;}).sort(cmp2);
-    cand.slice(0,2-real.length).forEach(function(e){var t=mk(e,'M');t.sim=true;arr.push(t);});
-  }
+  if(real.length<2)PH_KEYS.slice(real.length).forEach(function(k){arr.push(phTeam(k));});
   return arr;
 }
 function brSim(){return brW().length<2;}
 function pcost(a,b){
+  /* X e Y: età e girone ancora ignoti; meglio contro una prima, mai tra loro (si sono già incontrate nel mini-girone) */
+  if(a.ph||b.ph)return a.ph&&b.ph?1006:(a.t!=='W'&&b.t!=='W'?6:0);
   var d=Math.abs(+a.g-+b.g),c=[0,1,25,70,150][d];
   if(a.g===b.g&&a.gi===b.gi)c+=1000;
   if((S.br.av||[]).some(function(v){return (v[0]===a.k&&v[1]===b.k)||(v[0]===b.k&&v[1]===a.k);}))c+=5000;
@@ -1660,13 +1663,49 @@ function solvePairs(T){
 function brPairs(T){
   if(S.br.p&&S.br.p.length===8)return S.br.p.map(function(pr){return [tinfo(pr[0]),tinfo(pr[1])];});
   if(T.length!==16)return null;
-  T=T.slice().sort(function(a,b){return a.g-b.g||a.gi-b.gi||a.x.localeCompare(b.x,'it',{numeric:true});});
+  var mine=simPairs(T);
+  if(mine)return mine;
+  T=T.slice().sort(function(a,b){return (a.ph?1:0)-(b.ph?1:0)||a.g-b.g||a.gi-b.gi||a.x.localeCompare(b.x,'it',{numeric:true});});
   var sp=solvePairs(T);
   if(!sp)return null;
-  /* quarte e quinte ai due estremi del tabellone (si incontrano solo in finale), prime, seconde e terze in mezzo */
-  var srt=sp.sort(function(a,b){return (+b[0].g+ +b[1].g)-(+a[0].g+ +a[1].g)||a[0].gi-b[0].gi;}),out=[],pos=[0,7,1,6,2,5,3,4];
+  /* quarte e quinte ai due estremi del tabellone (si incontrano solo in finale), prime, seconde e terze in mezzo;
+     una coppia con X o Y conta come due squadre dell'età dell'avversaria */
+  var age=function(pr){return pr[0].ph&&pr[1].ph?0:pr[0].ph?2*pr[1].g:pr[1].ph?2*pr[0].g:+pr[0].g+ +pr[1].g;};
+  var srt=sp.sort(function(a,b){return age(b)-age(a)||a[0].gi-b[0].gi;}),out=[],pos=[0,7,1,6,2,5,3,4];
   srt.forEach(function(pr,i){out[pos[i]]=pr;});
   return out;
+}
+
+/* ---------- simulazione a mano (solo Admin, solo su questo telefono, mai pubblicata) ---------- */
+var SIM_KEY='cic-sim';
+function swapPairs(P,a,b){return P.map(function(pr){return pr.map(function(k){return k===a?b:k===b?a:k;});});}
+function simLoad(){
+  if(ui.simP!==undefined)return ui.simP;
+  var P=null;
+  try{var o=JSON.parse(localStorage.getItem(SIM_KEY)||'null');if(o&&o.p&&o.p.length===8)P=o.p;}catch(e){P=null;}
+  ui.simP=P;return P;
+}
+function simSave(P){ui.simP=P;try{if(P)localStorage.setItem(SIM_KEY,JSON.stringify({p:P}));else localStorage.removeItem(SIM_KEY);}catch(e){}}
+/* le squadre restano dove le hai messe; se la classifica ne cambia una, la nuova prende il posto di quella uscita (stessa età se possibile) */
+function simPairs(T){
+  if(!(ui.admin&&brSim()))return null;
+  var P=simLoad();
+  if(!P)return null;
+  var flat=[];P.forEach(function(pr){flat.push(pr[0],pr[1]);});
+  if(flat.length!==16||flat.some(function(k,i){return flat.indexOf(k)!==i;})){simSave(null);return null;}
+  var by={},keys=T.map(function(t){by[t.k]=t;return t.k;});
+  var gone=flat.filter(function(k){return keys.indexOf(k)<0;}),come=keys.filter(function(k){return flat.indexOf(k)<0;});
+  if(gone.length){
+    var ch=[];
+    gone.forEach(function(k){
+      var y=String(k).split('|')[0],j=0;
+      for(var i=0;i<come.length;i++)if(come[i].split('|')[0]===y){j=i;break;}
+      var n=come.splice(j,1)[0];flat[flat.indexOf(k)]=n;ch.push(kLab(n)+' al posto di '+kLab(k));
+    });
+    P=[];for(var q=0;q<8;q++)P.push([flat[2*q],flat[2*q+1]]);
+    simSave(P);ui.simNote='Sono cambiate le classifiche: nella tua simulazione '+ch.join(', ')+'.';
+  }
+  return P.map(function(pr){return [by[pr[0]],by[pr[1]]];});
 }
 function brWinner(m){var r=m.a&&m.b&&S.br.r[m.id];if(!r||!r.w)return null;return r.w==='a'?m.a:m.b;}
 function brLoser(m){var r=m.a&&m.b&&S.br.r[m.id];if(!r||!r.w)return null;return r.w==='a'?m.b:m.a;}
@@ -1697,16 +1736,16 @@ function bkTeam(t,m,side){
   var r=S.br.r[m.id]||{};
   if(!t)return h('div',{class:'kt nd'},h('i',{style:'background:var(--ln)'}),h('span',{class:'kn'},'Da definire'));
   var win=r.w===side,lose=r.w&&!win;
-  return h('div',{class:'kt'+(win?' w':'')+(lose?' l':''),'data-k':(bkDragOn&&m.id.indexOf('r0-')===0)?t.k:null},h('i',{style:'background:'+tcol(t)}),
-    h('span',{class:'kn'},tlab(t)),t.sim?h('em',null,'ip.'):null,win?h('b',{class:'kck'},'✓'):null);
+  return h('div',{class:'kt'+(win?' w':'')+(lose?' l':'')+(t.ph?' kph':''),'data-k':(bkDragOn&&m.id.indexOf('r0-')===0)?t.k:null},h('i',{style:'background:'+tcol(t)}),
+    h('span',{class:'kn'},tlab(t)),win?h('b',{class:'kck'},'✓'):null);
 }
 function bkMatch(m){
   var r=S.br.r[m.id]||{};
   return h('div',{class:'km'},bkTeam(m.a,m,'a'),bkTeam(m.b,m,'b'),r.s&&m.a&&m.b?h('div',{class:'ks'},r.s):null);
 }
 
-/* trascina una squadra degli ottavi su un'altra per scambiarle (solo Admin) */
-function bkDrag(el,pairs){
+/* trascina una squadra degli ottavi su un'altra per scambiarle (solo Admin); onSwap(a,b) decide dove salvare */
+function bkDrag(el,onSwap){
   var timer=null,drag=null,sx=0,sy=0,last={x:0,y:0},raf=0;
   function pt(e){var t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e;return {x:t.clientX,y:t.clientY};}
   function hit(p){
@@ -1756,12 +1795,7 @@ function bkDrag(el,pairs){
     var d=drag,tgt=e&&e.type!=='touchcancel'?hit(last):null;
     drag=null;
     d.ghost.remove();d.src.classList.remove('kdsrc');if(d.over)d.over.classList.remove('kover');
-    if(tgt)doSwap(d.k,tgt.getAttribute('data-k'));
-  }
-  function doSwap(a,b){
-    if(!S.br.p)S.br.p=pairs.map(function(pr){return [pr[0].k,pr[1].k];});
-    S.br.p=S.br.p.map(function(pr){return pr.map(function(k){return k===a?b:k===b?a:k;});});
-    S.br.r={};ui.dirty=true;render();
+    if(tgt)onSwap(d.k,tgt.getAttribute('data-k'));
   }
   el.addEventListener('touchstart',start,{passive:true});
   el.addEventListener('touchmove',move,{passive:false});
@@ -1796,8 +1830,8 @@ function brCard(m){
   var r=S.br.r[m.id]||{},both=m.a&&m.b;
   function row(t,side){
     if(!t)return h('div',{class:'bt nd'},h('i',{style:'background:var(--ln)'}),h('span',{class:'bn'},'Da definire'),h('span'));
-    return h('div',{class:'bt'+(r.w===side?' w':'')},h('i',{style:'background:'+tcol(t)}),
-      h('span',{class:'bn'},tlab(t),h('small',null,gName(t.g,t.gi)+(t.sim?' · ipotesi':''))),
+    return h('div',{class:'bt'+(r.w===side?' w':'')+(t.ph?' kph':'')},h('i',{style:'background:'+tcol(t)}),
+      h('span',{class:'bn'},tlab(t),h('small',null,t.ph?'Dal mini-girone':gName(t.g,t.gi))),
       ui.admin&&both&&!brSim()?h('button',{class:'btn sec bp',onclick:function(){setWin(m,side);}},r.w===side?'Passa ✓':'Passa'):(r.w===side?h('span',{class:'bok'},'Passa'):h('span')));
   }
   var el=h('div',{class:'bm'},row(m.a,'a'),row(m.b,'b'));
@@ -1910,30 +1944,38 @@ function viewTabelloneVuoto(){
 }
 function viewTabellone(){
   if(!brOpen()||(ui.admin&&ui.bkEmpty))return viewTabelloneVuoto();
-  var Q=qualif(),T=brTeams(Q),root=h('div');
+  var Q=qualif(),T=brTeams(Q),root=h('div'),sim=brSim();
+  var pairs=brPairs(T),mine=!!(pairs&&sim&&ui.admin&&ui.simP);
   root.append(backHome());
   root.append(h('div',{class:'box'},h('h3',null,'Tabellone della fase finale'),
     h('p',null,'16 squadre a eliminazione diretta. Le squadre più grandi (quarte e quinte) partono dai due estremi del tabellone e le più piccole dal centro, così grandi e piccole si incontrano il più tardi possibile. Primo turno tra squadre della stessa età o di un anno di differenza, mai due squadre dello stesso girone; i vincitori dei gironi affrontano le altre squadre (sono 9, quindi due di loro si incontrano per forza).'),
-    brSim()?h('p',{class:'sum bad',style:'margin:8px 0 0'},'Simulazione del momento, aggiornata il '+fmtUpd()+': costruita con le classifiche di adesso. Le 2 squadre del mini-girone sono ipotizzate (le prime 2 per punti) e cambiano a ogni risultato.'):null));
+    sim?h('p',{class:'sum bad',style:'margin:8px 0 0'},'Simulazione del momento, aggiornata il '+fmtUpd()+': costruita con le classifiche di adesso. X e Y sono le 2 squadre che arriveranno dal mini-girone.'):null,
+    mine?h('p',{class:'sum',style:'margin:8px 0 0;font-weight:800;color:var(--tx)'},'✋ Accoppiamenti spostati a mano da te. Li vedi solo tu, su questo dispositivo: i ragazzi non li vedono.'):null));
   if(ui.admin)root.append(h('button',{class:'btn sec',style:'width:100%;margin-bottom:10px',onclick:function(){ui.bkEmpty=true;render();window.scrollTo(0,0);}},'👁️ Vedi il tabellone vuoto (come lo vedono i lettori)'));
-  var pairs=brPairs(T);
   if(!pairs){
-    var miss=16-T.length;
+    var real=T.filter(function(t){return !t.ph;});
     root.append(h('div',{class:'box'},h('h3',null,'In attesa delle squadre'),
-      h('p',null,'Il tabellone si compone quando sono note le 16 squadre. Ora ce ne sono '+T.length+': mancano le '+miss+' vincenti del mini-girone a 5.'),
-      h('div',{class:'fdots'},T.map(function(t){return h('span',null,h('i',{style:'background:'+tcol(t)}),tlab(t));}))));
+      h('p',null,'Il tabellone si compone quando sono note le 16 squadre. Ora ce ne sono '+real.length+(real.length<T.length?', più X e Y dal mini-girone.':'.')),
+      h('div',{class:'fdots'},real.map(function(t){return h('span',null,h('i',{style:'background:'+tcol(t)}),tlab(t));}))));
     root.append(bracketView(emptyRounds(),{id:'p3-0',a:null,b:null}));
   }else{
     var rounds=brRounds(pairs);
-    if(!S.br.p&&!brSim())root.append(h('p',{class:'sum bad',style:'margin:0 4px 8px'},'Accoppiamenti provvisori: cambiano con la classifica finché non vengono fissati.'));
+    if(!S.br.p&&!sim)root.append(h('p',{class:'sum bad',style:'margin:0 4px 8px'},'Accoppiamenti provvisori: cambiano con la classifica finché non vengono fissati.'));
     var third={id:'p3-0',a:brLoser(rounds[2][0]),b:brLoser(rounds[2][1])};
     var noRes=!Object.keys(S.br.r).some(function(id){var x=S.br.r[id];return x&&x.w;});
-    bkDragOn=!!(ui.admin&&!brSim()&&noRes);
+    bkDragOn=!!(ui.admin&&(sim||noRes));
     var bv=bracketView(rounds,third);
     bkDragOn=false;
     root.append(bv);
-    if(ui.admin&&!brSim()){
-      if(noRes){bkDrag(bv.querySelector('.kscroll'),pairs);root.append(h('p',{class:'khint',style:'color:var(--tx)'},'Admin: tieni premuta una squadra degli ottavi e trascinala su un’altra per scambiarle.'));}
+    var keysOf=function(){return pairs.map(function(pr){return [pr[0].k,pr[1].k];});};
+    if(ui.admin&&sim){
+      /* prova a mano: resta solo su questo dispositivo, non tocca i dati e non si pubblica */
+      bkDrag(bv.querySelector('.kscroll'),function(a,b){simSave(swapPairs(ui.simP||keysOf(),a,b));ui.simNote=null;render();});
+      if(ui.simNote)root.append(h('p',{class:'khint',style:'color:var(--warn);font-weight:700'},'⚠ '+ui.simNote));
+      root.append(h('p',{class:'khint',style:'color:var(--tx)'},'Admin: tieni premuta una squadra degli ottavi, anche X o Y, e trascinala su un’altra per scambiarle. È solo una prova: non si pubblica.'));
+      if(mine)root.append(h('button',{class:'btn sec',style:'width:100%;margin-bottom:10px',onclick:function(){simSave(null);ui.simNote=null;render();}},'↺ Torna agli accoppiamenti automatici'));
+    }else if(ui.admin){
+      if(noRes){bkDrag(bv.querySelector('.kscroll'),function(a,b){S.br.p=swapPairs(S.br.p||keysOf(),a,b);S.br.r={};ui.dirty=true;render();});root.append(h('p',{class:'khint',style:'color:var(--tx)'},'Admin: tieni premuta una squadra degli ottavi e trascinala su un’altra per scambiarle.'));}
       else root.append(h('p',{class:'khint'},'Per scambiare le squadre trascinando, prima azzera i risultati.'));
     }
     if(ui.admin)root.append(h('div',{class:'gh'},'Inserisci risultati, cartellini e marcatori'));
