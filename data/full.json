@@ -1,7 +1,7 @@
 {
 "nov":{"k":"gk2","t":"Novità nel regolamento","s":"Portiere: secondo portiere, sostituzioni e malus","go":"regole"},
-"rev":90,
-"upd":"2026-12-18T11:12:00.000Z",
+"rev":91,
+"upd":"2026-12-20T18:10:00.000Z",
 "salt":"55ab40e9d704d9b3",
 "h":"02339c4b9a82a2e044f9c1a1605e9441774946ee7d07f47fff2e0511adc75086",
 "m":[
@@ -184,5 +184,5 @@
 "tv":["2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-21"],
 "tvm":["m112","m117"],
 "nx":["Wade|1L~Wade|2O","Latini|5O~Latini|5V"],
-"wk":{"t":"9 – 11 dicembre","items":[{"i":"⭐","k":"Giocatore della settimana","v":"Tibaldi (4ªM): 6 gol e MVP nel 13–1 alla 4ªBA"},{"i":"🏆","k":"Squadra della settimana","v":"4ªM: 13–1 alla 4ªBA"},{"i":"🔥","k":"Partita della settimana","v":"5ªO – 5ªR 7–7: 14 gol e nessun vincitore"},{"i":"🧱","k":"Difesa d’acciaio","v":"2ªM (7–0 alla 2ªN), 2ªU (4–0 alla 2ªP) e 2ªG (2–0 alla 2ªF): vittorie senza subire gol"},{"i":"💣","k":"Attacco della settimana","v":"4ªM: 13 gol segnati"},{"i":"😱","k":"Sorpresa della settimana","v":"2ªG, penultima e ancora a zero punti, batte la 2ªF 2–0"},{"i":"📈","k":"In striscia","v":"2ªA, 2ªL, 3ªI, 3ªF e 4ªV: 4 vittorie su 4"},{"i":"👑","k":"Nuova capolista","v":"2ªL in testa al girone Celeste con 12 punti, dopo il 7–1 alla 2ªE"}]}
+"wk":{"t":"14 – 18 dicembre","items":[{"i":"⭐","k":"Giocatore della settimana","v":"Simone (4ªN), Totino (2ªU) e Vilcu (4ªU): 6 gol e MVP a testa"},{"i":"🏆","k":"Squadra della settimana","v":"4ªU: 19–1 alla 4ªBA"},{"i":"🔥","k":"Partita della settimana","v":"3ªE – 3ªI 6–9: 15 gol, con 4 di Fiore e 4 di Russo"},{"i":"🧱","k":"Difesa d’acciaio","v":"5ªM (9–0 alla 5ªN) e 2ªU (8–0 alla 2ªH): vittorie senza subire gol"},{"i":"💣","k":"Attacco della settimana","v":"4ªU: 19 gol segnati"},{"i":"😱","k":"Sorpresa della settimana","v":"5ªM e 2ªD, ultime a zero punti, vincono la prima partita: 9–0 alla 5ªN e 4–3 alla 2ªN"},{"i":"📈","k":"In striscia","v":"3ªI e 3ªF: 5 vittorie su 5; a punteggio pieno anche 2ªA, 2ªL, 4ªV e 5ªZ (4 su 4)"},{"i":"👑","k":"Nuova capolista","v":"4ªM in testa al girone Grigio con 13 punti, dopo il 6–0 a tavolino con la 4ªO; nel girone Azzurro passa in testa la 5ªA, a pari punti con la 5ªT"}]}
 }
