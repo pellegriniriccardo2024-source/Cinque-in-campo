@@ -1,7 +1,7 @@
 {
 "nov":{"k":"gk2","t":"Novità nel regolamento","s":"Portiere: secondo portiere, sostituzioni e malus","go":"regole"},
-"rev":94,
-"upd":"2026-12-21T09:08:00.000Z",
+"rev":95,
+"upd":"2026-12-21T09:36:00.000Z",
 "salt":"55ab40e9d704d9b3",
 "h":"02339c4b9a82a2e044f9c1a1605e9441774946ee7d07f47fff2e0511adc75086",
 "m":[
@@ -105,7 +105,7 @@
 {"id":"m098","d":"2026-12-11","t":"10:30","f":"Azzurro","g":"5","a":"B","b":"L","r":{"sa":5,"sb":3,"goals":[{"n":"Boni","t":"a","g":2},{"n":"Panatta","t":"a","g":1},{"n":"Pasquazi","t":"a","g":1},{"n":"Autogol","t":"a","g":1},{"n":"Tosti","t":"b","g":2},{"n":"Casavecchia","t":"b","g":1}],"mvp":{"n":"Boni","t":"a"}},"c":1},
 {"id":"m099","d":"2026-12-11","t":"11:00","f":"Viola","g":"5","a":"Z","b":"M","r":{"sa":7,"sb":4,"goals":[{"n":"Gentiletti","t":"a","g":3},{"n":"Brai","t":"a","g":3},{"n":"Galati","t":"a","g":1},{"n":"Lunati","t":"b","g":3},{"n":"Gentilini","t":"b","g":1}],"mvp":{"n":"Gentiletti","t":"a"}},"c":1},
 {"id":"m100","d":"2026-12-14","t":"10:00","f":"Rosso","g":"1","a":"C4","b":"E","r":{"sa":3,"sb":3,"goals":[{"n":"Emon","t":"a","g":1},{"n":"Tenace","t":"a","g":1},{"n":"Dorè","t":"a","g":1},{"n":"Venditti","t":"b","g":2},{"n":"Guerrera","t":"b","g":1}],"mvp":null},"c":1},
-{"id":"m101","d":"2026-12-21","t":"10:00","f":"Verde","g":"1","a":"A","b":"G","r":null,"c":1},
+{"id":"m101","d":"2026-12-21","t":"10:00","f":"Verde","g":"1","a":"A","b":"G","r":{"sa":5,"sb":2,"goals":[{"n":"Rizea","t":"a","g":3},{"n":"Gargano","t":"a","g":1},{"n":"Autogol","t":"a","g":1},{"n":"Oja","t":"b","g":1},{"n":"Hasan","t":"b","g":1}],"mvp":{"n":"Rizea","t":"a"}},"c":1},
 {"id":"m102","d":"2026-12-14","t":"11:00","f":"Verde","g":"1","a":"L","b":"N","r":{"sa":4,"sb":3,"goals":[{"n":"Wade","t":"a","g":1},{"n":"Lubrano","t":"a","g":1},{"n":"Coculo","t":"a","g":1},{"n":"Guzman","t":"a","g":1},{"n":"Mereu","t":"b","g":2},{"n":"Petrolo","t":"b","g":1}],"mvp":{"n":"Wade","t":"a"}},"c":1},
 {"id":"m103","d":"2026-12-17","t":"09:30","f":"Rosso","g":"1","a":"M","b":"T","r":{"sa":3,"sb":6,"goals":[{"n":"Mercolino","t":"a","g":2},{"n":"Buffa","t":"a","g":1},{"n":"Covino","t":"b","g":3},{"n":"Meschini","t":"b","g":2},{"n":"Moriero","t":"b","g":1}],"mvp":{"n":"Covino","t":"b"}},"c":1},
 {"id":"m104","d":"2026-12-14","t":"10:30","f":"Verde","g":"1","a":"O","b":"P","r":{"sa":4,"sb":3,"goals":[{"n":"Aureli","t":"a","g":2},{"n":"Maccioni","t":"a","g":1},{"n":"Cianni","t":"a","g":1},{"n":"Furia","t":"b","g":2},{"n":"Bhowmik","t":"b","g":1}],"mvp":{"n":"Aureli","t":"a"}},"c":1},
