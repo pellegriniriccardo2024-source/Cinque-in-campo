@@ -1,7 +1,7 @@
 {
 "nov":{"k":"gk2","t":"Novità nel regolamento","s":"Portiere: secondo portiere, sostituzioni e malus","go":"regole"},
-"rev":99,
-"upd":"2026-12-21T11:49:00.000Z",
+"rev":100,
+"upd":"2026-12-21T12:27:00.000Z",
 "salt":"55ab40e9d704d9b3",
 "h":"02339c4b9a82a2e044f9c1a1605e9441774946ee7d07f47fff2e0511adc75086",
 "m":[
@@ -126,7 +126,7 @@
 {"id":"m119","d":"2026-12-17","t":"12:30","f":"Azzurro","g":"5","a":"T","b":"V","r":{"sa":2,"sb":2,"goals":[{"n":"Martorelli","t":"a","g":1},{"n":"Autogol","t":"a","g":1},{"n":"Latini","t":"b","g":2}],"mvp":null},"c":1},
 {"id":"m120","d":"2026-12-16","t":"11:30","f":"Nocciola","g":"3","a":"T","b":"O","r":{"sa":2,"sb":3,"goals":[{"n":"Pina","t":"a","g":1},{"n":"Autogol","t":"a","g":1},{"n":"De Luca","t":"b","g":2},{"n":"Fusotto","t":"b","g":1}],"mvp":{"n":"Fusotto","t":"b"}},"c":1},
 {"id":"m121","d":"2026-12-21","t":"09:30","f":"Verde","g":"1","a":"D","b":"N","r":{"sa":4,"sb":2,"goals":[{"n":"Doni","t":"a","g":4},{"n":"Ottaiano","t":"b","g":1},{"n":"Graticola","t":"b","g":1}],"mvp":{"n":"Doni","t":"a"}},"c":1},
-{"id":"m122","d":"2026-12-21","t":"10:30","f":"Rosso","g":"1","a":"H","b":"T","r":{"sa":1,"sb":2,"goals":[{"n":"Tilouani","t":"a","g":1},{"n":"Covino","t":"b","g":1},{"n":"Moriero","t":"b","g":1}],"mvp":{"n":"Covino","t":"b"}},"c":1},
+{"id":"m122","d":"2026-12-21","t":"10:30","f":"Rosso","g":"1","a":"H","b":"T","r":{"sa":1,"sb":3,"goals":[{"n":"Tilouani","t":"a","g":1},{"n":"Covino","t":"b","g":2},{"n":"Moriero","t":"b","g":1}],"mvp":{"n":"Covino","t":"b"}},"c":1},
 {"id":"m123","d":"2026-12-21","t":"11:00","f":"Verde","g":"1","a":"L","b":"O","r":{"sa":2,"sb":3,"goals":[{"n":"Di Leo","t":"a","g":1},{"n":"Guzman","t":"a","g":1},{"n":"Cianni","t":"b","g":1},{"n":"Autogol","t":"b","g":1},{"n":"Aurelio","t":"b","g":1}],"mvp":{"n":"Aurelio","t":"b"}},"c":1},
 {"id":"m124","d":"2026-12-15","t":"12:00","f":"Nocciola","g":"3","a":"E","b":"I","r":{"sa":6,"sb":9,"goals":[{"n":"Dentellato","t":"a","g":2},{"n":"El Shaieb","t":"a","g":2},{"n":"Massa","t":"a","g":1},{"n":"Autogol","t":"a","g":1},{"n":"Fiore","t":"b","g":4},{"n":"Russo","t":"b","g":4},{"n":"Avolio","t":"b","g":1}],"mvp":{"n":"Russo","t":"b"}},"c":1},
 {"id":"m125","d":"2027-01-07","t":"11:00","f":"Giallo","g":"2","a":"C4","b":"N","r":null,"c":1},
